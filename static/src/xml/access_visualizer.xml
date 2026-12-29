@@ -43,6 +43,7 @@
                     <div class="oav_sidebar_label">WORKSPACE</div>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'overview' ? 'is_active' : ''" data-tab="overview" t-on-click="setTab"><i class="fa fa-dashboard"/><span>Overview</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'graph' ? 'is_active' : ''" data-tab="graph" t-on-click="setTab"><i class="fa fa-share-alt"/><span>Access map</span></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'matrix' ? 'is_active' : ''" data-tab="matrix" t-on-click="setTab"><i class="fa fa-table"/><span>Permission matrix</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'findings' ? 'is_active' : ''" data-tab="findings" t-on-click="setTab"><i class="fa fa-shield"/><span>Findings</span><b><t t-esc="state.dashboard.latest.finding_count"/></b></button>
                     <div class="oav_sidebar_label">OPERATIONS</div>
                     <button class="oav_nav_item" t-on-click="openSnapshotHistory"><i class="fa fa-history"/><span>Scan history</span></button>
@@ -241,6 +242,12 @@
                             </span>
                             <span class="oav_finding_arrow">↗</span>
                         </button>
+                    </div>
+                </section>
+                <section t-if="state.activeTab === 'matrix'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">ACL EVIDENCE</div><h2>Permission matrix</h2><p>ACL permissions are additive. Record rules may further restrict runtime access.</p></div></div>
+                    <div class="oav_matrix_panel"><div class="oav_panel_header"><h2><t t-esc="state.matrix.total"/> ACL rows</h2><span class="oav_map_hint">Snapshot: <t t-esc="state.dashboard.latest.name"/></span></div>
+                        <div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>Model</th><th>ACL</th><th>Module</th><th>Read</th><th>Write</th><th>Create</th><th>Delete</th><th>State</th></tr></thead><tbody><tr t-foreach="state.matrix.rows" t-as="row" t-key="row.id"><td><strong><t t-esc="row.model"/></strong><small><t t-esc="row.model_label"/></small></td><td><t t-esc="row.acl"/></td><td><t t-esc="row.source_module"/></td><td><span t-att-class="row.read ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.read ? '✓' : '—'"/></span></td><td><span t-att-class="row.write ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.write ? '✓' : '—'"/></span></td><td><span t-att-class="row.create ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.create ? '✓' : '—'"/></span></td><td><span t-att-class="row.unlink ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.unlink ? '✓' : '—'"/></span></td><td><span t-att-class="row.active ? 'oav_state_active' : 'oav_state_inactive'"><t t-esc="row.active ? 'Active' : 'Inactive'"/></span></td></tr></tbody></table></div>
                     </div>
                 </section>
                 </main>

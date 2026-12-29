@@ -215,6 +215,28 @@ class AccessGraphQuery:
             for finding in findings
         ]
 
+    def get_permission_matrix(self, snapshot, filters=None):
+        """Return an evidence-backed ACL matrix from the selected snapshot.
+
+        This is intentionally an ACL matrix, not a claim about final runtime
+        access: record rules and request context can still restrict a result.
+        """
+        filters = filters or {}
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        Edge = self.env["oav.access.snapshot.edge"].sudo()
+        acl_domain = [("snapshot_id", "=", snapshot.id), ("node_type", "=", "acl")]
+        acl_nodes = Node.search(acl_domain, order="label, id", limit=1000)
+        rows = []
+        for acl in acl_nodes:
+            metadata = acl.metadata_json or {}
+            model_id = metadata.get("model_id")
+            model_node = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "model"), ("source_id", "=", model_id)], limit=1)
+            model_name = model_node.technical_name or model_node.label if model_node else "Unknown model"
+            if filters.get("search") and filters["search"].lower() not in f"{model_name} {acl.label}".lower():
+                continue
+            rows.append({"id": acl.id, "acl_key": acl.node_key, "model": model_name, "model_label": model_node.label if model_node else model_name, "acl": acl.label, "group_id": metadata.get("group_id") or False, "active": bool(metadata.get("active", True)), "read": bool(metadata.get("perm_read")), "write": bool(metadata.get("perm_write")), "create": bool(metadata.get("perm_create")), "unlink": bool(metadata.get("perm_unlink")), "source_module": acl.module or "unknown", "note": "ACL union; record rules may further restrict runtime access."})
+        return {"rows": rows, "total": len(rows), "limited": len(rows) >= 1000}
+
     def get_overview(self, snapshot):
         if not snapshot:
             return {

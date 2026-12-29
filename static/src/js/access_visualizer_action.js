@@ -21,6 +21,7 @@ export class AccessVisualizerAction extends Component {
             dashboard: null,
             graph: { nodes: [], edges: [], needs_focus: false },
             findings: [],
+            matrix: { rows: [], total: 0 },
             selectedNode: null,
             activeTab: "overview",
             filters: {
@@ -92,6 +93,11 @@ export class AccessVisualizerAction extends Component {
     setTab(event) {
         const tab = event.currentTarget.dataset.tab;
         this.state.activeTab = tab;
+        if (tab === "matrix" && this.state.dashboard?.latest) {
+            this.api.permissionMatrix(this.state.dashboard.latest.id)
+                .then((matrix) => { this.state.matrix = matrix; })
+                .catch((error) => { this.state.error = error.message; });
+        }
         if (tab === "findings" && this.state.dashboard?.latest) {
             this.api.findings(this.state.dashboard.latest.id, { limit: 500 })
                 .then((findings) => { this.state.findings = findings; })

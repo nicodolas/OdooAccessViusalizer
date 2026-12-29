@@ -230,3 +230,11 @@ class AccessSnapshot(models.Model):
         if not snapshot or snapshot.state != "completed":
             return []
         return AccessGraphQuery(self.env).get_findings(snapshot, filters or {})
+
+    @api.model
+    def get_permission_matrix(self, snapshot_id, filters=None):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be inspected."))
+        return AccessGraphQuery(self.env).get_permission_matrix(snapshot, filters or {})
