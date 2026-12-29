@@ -31,6 +31,18 @@ SVG fallback when the graph asset is unavailable.
 3. Install **Odoo Access Visualizer**.
 4. Open **Settings → Access Visualizer → Security Map**.
 
+### Docker development
+
+The repository includes a PostgreSQL/Odoo development stack:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8069`, create a database, and install **Odoo Access
+Visualizer** from Apps. The addon is mounted from the working tree so Python,
+XML and OWL changes are available without rebuilding the image.
+
 The module depends only on `base` and `web`.
 
 ### Scan lifecycle
