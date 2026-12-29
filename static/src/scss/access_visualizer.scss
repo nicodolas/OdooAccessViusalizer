@@ -144,6 +144,7 @@
     .oav_finding_body strong { font-size: .9rem; }
     .oav_finding_body span, .oav_finding_body small { color: var(--oav-muted); line-height: 1.4; }
     .oav_finding_arrow { color: var(--oav-accent-dark); font-size: 1.2rem; }
+    .oav_finding_state { width: max-content; padding: 3px 6px; border: 1px solid var(--oav-line); border-radius: 4px; background: var(--oav-card); color: var(--oav-ink); font-size: .72rem; }
     .oav_no_findings { padding: 24px 0; color: var(--oav-muted); }
     .oav_explorer_bar { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 18px; padding: 22px; background: var(--oav-ink); color: #fffdf8; }
     .oav_explorer_bar p { color: #bec5bd; }

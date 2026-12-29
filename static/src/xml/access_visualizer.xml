@@ -152,6 +152,7 @@
                                 <span class="oav_finding_body">
                                     <strong><t t-esc="finding.title"/></strong>
                                     <span><t t-esc="finding.description"/></span>
+                                    <select class="oav_finding_state" t-att-data-finding-id="finding.id" t-on-change="updateFindingWorkflow"><option value="open" t-att-selected="finding.workflow_state === 'open'">Open</option><option value="accepted" t-att-selected="finding.workflow_state === 'accepted'">Accepted</option><option value="remediated" t-att-selected="finding.workflow_state === 'remediated'">Remediated</option><option value="ignored" t-att-selected="finding.workflow_state === 'ignored'">Ignored</option></select>
                                 </span>
                                 <span class="oav_finding_arrow">↗</span>
                             </button>
@@ -241,7 +242,7 @@
                             <span class="oav_finding_body">
                                 <strong><t t-esc="finding.title"/></strong>
                                 <span><t t-esc="finding.description"/></span>
-                                <small><t t-esc="finding.recommendation"/></small>
+                                <small><t t-esc="finding.recommendation"/></small><select class="oav_finding_state" t-att-data-finding-id="finding.id" t-on-change="updateFindingWorkflow"><option value="open" t-att-selected="finding.workflow_state === 'open'">Open</option><option value="accepted" t-att-selected="finding.workflow_state === 'accepted'">Accepted</option><option value="remediated" t-att-selected="finding.workflow_state === 'remediated'">Remediated</option><option value="ignored" t-att-selected="finding.workflow_state === 'ignored'">Ignored</option></select>
                             </span>
                             <span class="oav_finding_arrow">↗</span>
                         </button>

@@ -317,8 +317,19 @@ class AccessSnapshot(models.Model):
         findings = self.env["oav.access.finding"].sudo().search([("snapshot_id", "=", snapshot.id)], order="severity desc, id")
         stream = io.StringIO(newline="")
         writer = csv.writer(stream)
-        writer.writerow(["ID", "Severity", "Certainty", "Type", "Title", "Model", "Description", "Recommendation"])
+        writer.writerow(["ID", "Risk", "Severity", "Certainty", "Workflow", "Type", "Title", "Model", "Description", "Recommendation"])
         for finding in findings:
-            writer.writerow([finding.id, finding.severity, finding.certainty, finding.finding_type, finding.title, finding.model_name or "", finding.description, finding.recommendation or ""])
+            writer.writerow([finding.id, finding.risk_level, finding.severity, finding.certainty, finding.workflow_state, finding.finding_type, finding.title, finding.model_name or "", finding.description, finding.recommendation or ""])
         payload = base64.b64encode(stream.getvalue().encode("utf-8-sig")).decode("ascii")
         return {"filename": f"access-findings-{snapshot.id}.csv", "content": payload, "mime": "text/csv;charset=utf-8"}
+
+    @api.model
+    def update_finding_workflow(self, finding_id, state, note=""):
+        self._check_visualizer_access()
+        if state not in {"open", "accepted", "remediated", "ignored"}:
+            raise UserError(_("Invalid finding workflow state."))
+        finding = self.env["oav.access.finding"].sudo().browse(finding_id).exists()
+        if not finding:
+            raise UserError(_("The requested finding no longer exists."))
+        finding.write({"workflow_state": state, "workflow_note": note or False, "workflow_updated_by": self.env.user.id, "workflow_updated_at": fields.Datetime.now()})
+        return {"id": finding.id, "workflow_state": finding.workflow_state, "workflow_note": finding.workflow_note or "", "updated_by": finding.workflow_updated_by.display_name, "updated_at": finding.workflow_updated_at}

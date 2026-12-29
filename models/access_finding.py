@@ -48,6 +48,13 @@ class AccessFinding(models.Model):
     affected_node_keys = fields.Json(default=list)
     affected_edge_keys = fields.Json(default=list)
     fingerprint = fields.Char(index=True)
+    workflow_state = fields.Selection(
+        [("open", "Open"), ("accepted", "Accepted"), ("remediated", "Remediated"), ("ignored", "Ignored")],
+        required=True, default="open", index=True,
+    )
+    workflow_note = fields.Text()
+    workflow_updated_by = fields.Many2one("res.users", readonly=True)
+    workflow_updated_at = fields.Datetime(readonly=True)
 
     @api.depends("severity", "certainty")
     def _compute_risk_level(self):

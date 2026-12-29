@@ -167,6 +167,18 @@ export class AccessVisualizerAction extends Component {
         }
     }
 
+    async updateFindingWorkflow(event) {
+        const findingId = Number(event.currentTarget.dataset.findingId);
+        const state = event.currentTarget.value;
+        try {
+            await this.api.updateFindingWorkflow(findingId, state);
+            const latest = this.state.dashboard?.latest;
+            if (latest) this.state.findings = await this.api.findings(latest.id, { limit: 500 });
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to update finding.");
+        }
+    }
+
     chooseLayer(event) {
         const nodeType = event.target.value;
         this.state.filters.node_types = nodeType ? [nodeType] : [];

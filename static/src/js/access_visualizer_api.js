@@ -51,5 +51,9 @@ export class AccessVisualizerApi {
     exportFindingsCsv(snapshotId) {
         return this.orm.call(this.model, "export_findings_csv", [snapshotId]);
     }
+
+    updateFindingWorkflow(findingId, state, note = "") {
+        return this.orm.call(this.model, "update_finding_workflow", [findingId, state, note]);
+    }
 }
 

@@ -204,6 +204,8 @@ class AccessGraphQuery:
                 "type": finding.finding_type,
                 "severity": finding.severity,
                 "risk_level": finding.risk_level,
+                "workflow_state": finding.workflow_state,
+                "workflow_note": finding.workflow_note or "",
                 "certainty": finding.certainty,
                 "title": finding.title,
                 "description": finding.description,
