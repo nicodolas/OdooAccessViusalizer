@@ -4,7 +4,7 @@ from odoo.tests.common import TransactionCase
 
 class AccessVisualizerSecurityTest(TransactionCase):
     def test_non_admin_cannot_read_dashboard(self):
-        user = self.env["res.users"].search([("id", "!=", self.env.uid)], limit=20).filtered(
+        user = self.env["res.users"].search([("id", "!=", self.env.uid)]).filtered(
             lambda candidate: not candidate.has_group("base.group_system")
         )[:1]
         if not user:
@@ -13,7 +13,7 @@ class AccessVisualizerSecurityTest(TransactionCase):
             self.env["oav.access.snapshot"].with_user(user).get_dashboard_data()
 
     def test_non_admin_cannot_call_security_evidence_apis(self):
-        user = self.env["res.users"].search([("id", "!=", self.env.uid)], limit=20).filtered(
+        user = self.env["res.users"].search([("id", "!=", self.env.uid)]).filtered(
             lambda candidate: not candidate.has_group("base.group_system")
         )[:1]
         if not user:

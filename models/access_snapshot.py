@@ -151,15 +151,22 @@ class AccessSnapshot(models.Model):
         values = []
         for key in after.keys() - before.keys():
             node = after[key]
-            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "added", "new_value": node.metadata_json or {}, "evidence": {"node_type": node.node_type, "label": node.label}})
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "added", "new_value": {"label": node.label, "technical_name": node.technical_name, "module": node.module, "category": node.category, "metadata": node.metadata_json or {}}, "evidence": {"node_type": node.node_type, "actor": "unknown"}})
         for key in before.keys() - after.keys():
             node = before[key]
-            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "removed", "old_value": node.metadata_json or {}, "evidence": {"node_type": node.node_type, "label": node.label}})
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "removed", "old_value": {"label": node.label, "technical_name": node.technical_name, "module": node.module, "category": node.category, "metadata": node.metadata_json or {}}, "evidence": {"node_type": node.node_type, "actor": "unknown"}})
         for key in before.keys() & after.keys():
-            old = before[key].metadata_json or {}
-            new = after[key].metadata_json or {}
+            old = {"label": before[key].label, "technical_name": before[key].technical_name, "module": before[key].module, "category": before[key].category, "metadata": before[key].metadata_json or {}}
+            new = {"label": after[key].label, "technical_name": after[key].technical_name, "module": after[key].module, "category": after[key].category, "metadata": after[key].metadata_json or {}}
             if old != new:
-                values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": after[key].source_model or "snapshot.node", "source_key": key, "change_type": "modified", "old_value": old, "new_value": new, "evidence": {"node_type": after[key].node_type, "label": after[key].label}})
+                values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": after[key].source_model or "snapshot.node", "source_key": key, "change_type": "modified", "old_value": old, "new_value": new, "evidence": {"node_type": after[key].node_type, "actor": "unknown"}})
+        Edge = self.env["oav.access.snapshot.edge"].sudo()
+        old_edges = {(edge.source_key, edge.target_key, edge.edge_type): edge for edge in Edge.search([("snapshot_id", "=", previous.id)])}
+        new_edges = {(edge.source_key, edge.target_key, edge.edge_type): edge for edge in Edge.search([("snapshot_id", "=", self.id)])}
+        for key in new_edges.keys() - old_edges.keys():
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": "oav.access.snapshot.edge", "source_key": ":".join(key), "change_type": "added", "new_value": {"source": key[0], "target": key[1], "type": key[2]}, "evidence": {"kind": "relationship", "actor": "unknown"}})
+        for key in old_edges.keys() - new_edges.keys():
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": "oav.access.snapshot.edge", "source_key": ":".join(key), "change_type": "removed", "old_value": {"source": key[0], "target": key[1], "type": key[2]}, "evidence": {"kind": "relationship", "actor": "unknown"}})
         if values:
             self.env["oav.access.audit.event"].sudo().create(values)
 
@@ -306,7 +313,7 @@ class AccessSnapshot(models.Model):
     def get_audit_history(self, limit=500):
         self._check_visualizer_access()
         events = self.env["oav.access.audit.event"].sudo().search([], order="changed_at desc, id desc", limit=min(int(limit), 1000))
-        return [{"id": event.id, "changed_at": event.changed_at, "changed_by": event.changed_by.display_name, "source_model": event.source_model, "source_key": event.source_key, "change_type": event.change_type, "old_value": event.old_value or {}, "new_value": event.new_value or {}, "evidence": event.evidence or {}} for event in events]
+        return [{"id": event.id, "changed_at": event.changed_at, "changed_by": event.changed_by.display_name if event.changed_by else "Unknown (inferred)", "scan_requested_by": event.scan_requested_by.display_name if event.scan_requested_by else "", "source_model": event.source_model, "source_key": event.source_key, "change_type": event.change_type, "old_value": event.old_value or {}, "new_value": event.new_value or {}, "evidence": event.evidence or {}} for event in events]
 
     @api.model
     def export_findings_csv(self, snapshot_id):
@@ -331,5 +338,5 @@ class AccessSnapshot(models.Model):
         finding = self.env["oav.access.finding"].sudo().browse(finding_id).exists()
         if not finding:
             raise UserError(_("The requested finding no longer exists."))
-        finding.write({"workflow_state": state, "workflow_note": note or False, "workflow_updated_by": self.env.user.id, "workflow_updated_at": fields.Datetime.now()})
+        finding.with_context(oav_workflow_transition=True).write({"workflow_state": state, "workflow_note": note or False, "workflow_updated_by": self.env.user.id, "workflow_updated_at": fields.Datetime.now()})
         return {"id": finding.id, "workflow_state": finding.workflow_state, "workflow_note": finding.workflow_note or "", "updated_by": finding.workflow_updated_by.display_name, "updated_at": finding.workflow_updated_at}

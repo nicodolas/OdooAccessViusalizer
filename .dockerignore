@@ -1,0 +1,13 @@
+.git
+.omx
+.env
+.env.*
+*.dump
+*.sql
+*.log
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+node_modules

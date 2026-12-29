@@ -6,9 +6,10 @@ class AccessAuditEvent(models.Model):
     _description = "Access Visualizer Audit Event"
     _order = "changed_at desc, id desc"
 
-    snapshot_id = fields.Many2one("oav.access.snapshot", required=True, ondelete="cascade", index=True)
+    snapshot_id = fields.Many2one("oav.access.snapshot", ondelete="set null", index=True)
+    scan_requested_by = fields.Many2one("res.users", index=True)
     previous_snapshot_id = fields.Many2one("oav.access.snapshot", ondelete="set null", index=True)
-    changed_by = fields.Many2one("res.users", required=True, index=True)
+    changed_by = fields.Many2one("res.users", index=True)
     changed_at = fields.Datetime(required=True, default=fields.Datetime.now, index=True)
     source_model = fields.Char(required=True, index=True)
     source_key = fields.Char(required=True, index=True)

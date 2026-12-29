@@ -45,6 +45,10 @@ docker compose up --build
 Open `http://localhost:8069`, create a database, and install **Odoo Access
 Visualizer** from Apps. The addon is mounted from the working tree so Python,
 XML and OWL changes are available without rebuilding the image.
+Set `POSTGRES_PASSWORD` in the environment for anything beyond local
+development. If an existing `oav-db` volume was created with another password,
+recreate that disposable development volume or migrate its PostgreSQL role
+before restarting with the new value.
 
 The module depends only on `base` and `web`.
 
@@ -118,16 +122,19 @@ xác định chắc chắn với heuristic warning.
 Bản đồ tương tác dùng Cytoscape.js 3.34.3 được vendored trong module và có
 SVG fallback không phụ thuộc thư viện khi asset graph không tải được.
 
-### Phạm vi MVP
+### Phạm vi hiện tại và giới hạn
 
 - Chỉ hỗ trợ Odoo 19.0.
 - Chỉ Settings Administrator (`base.group_system`) được truy cập.
-- Chỉ-đọc: module không sửa user, group, ACL, rule hoặc menu.
+- Cấu hình security vẫn chỉ-đọc; administrator có thể cập nhật workflow
+  metadata của finding.
 - Scan nền và rescan thủ công.
 - Snapshot thành công gần nhất vẫn được hiển thị khi scan mới đang chạy.
 - Lưu từ năm đến mười snapshot thành công; mặc định là năm.
-- Chưa bao gồm phân tích Field-level, sửa trực tiếp, export, compare và scan
-  incremental realtime.
+- Đã có Permission Matrix, User Inspector, Record Rule Explorer, so sánh
+  snapshot, Audit History, workflow finding và export findings CSV.
+- Chưa bao gồm XLSX export, sửa trực tiếp ACL/group/rule và scan realtime
+  incremental.
 
 ### Cài đặt
 
@@ -137,6 +144,18 @@ SVG fallback không phụ thuộc thư viện khi asset graph không tải đư�
 4. Mở **Settings → Access Visualizer → Security Map**.
 
 Module chỉ phụ thuộc `base` và `web`.
+
+### Đảm bảo phân tích
+
+- ACL hiển thị bằng chứng cấu hình và CRUD additive.
+- Domain record rule được hiển thị nguyên trạng; dynamic domain, company
+  context, ownership và runtime values không được evaluate trong static view.
+- Finding deterministic dựa trên snapshot; finding heuristic cần administrator
+  điều tra và không phải bằng chứng chắc chắn của vulnerability.
+- Effective runtime access phải được xác nhận bằng native access checks của Odoo
+  trong đúng user/company/request context.
+- Khi cần chỉnh sửa, auditor mở form chuẩn Odoo và không bypass security bằng
+  `sudo()`.
 
 ### Vòng đời scan
 
