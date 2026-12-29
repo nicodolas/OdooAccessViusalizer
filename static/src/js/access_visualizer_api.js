@@ -27,5 +27,9 @@ export class AccessVisualizerApi {
     permissionMatrix(snapshotId, filters = {}) {
         return this.orm.call(this.model, "get_permission_matrix", [snapshotId, filters]);
     }
+
+    recordRules(snapshotId, filters = {}) {
+        return this.orm.call(this.model, "get_record_rule_explorer", [snapshotId, filters]);
+    }
 }
 

@@ -41,6 +41,10 @@
     .oav_state_active, .oav_state_inactive { padding: 3px 7px; border-radius: 12px; font-size: .68rem; }
     .oav_state_active { background: #dcfce7; color: #166534; }
     .oav_state_inactive { background: #fee2e2; color: #991b1b; }
+    .oav_domain { display: block; max-width: 460px; overflow: hidden; color: #334155; text-overflow: ellipsis; white-space: nowrap; }
+    .oav_scope_global, .oav_scope_group { padding: 3px 7px; border-radius: 12px; font-size: .68rem; }
+    .oav_scope_global { background: #fef3c7; color: #92400e; }
+    .oav_scope_group { background: #dbeafe; color: #1e40af; }
     .oav_admin_dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
     .oav_main { min-width: 0; padding-left: 28px; padding-right: 28px; }
 

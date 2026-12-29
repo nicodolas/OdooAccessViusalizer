@@ -22,6 +22,7 @@ export class AccessVisualizerAction extends Component {
             graph: { nodes: [], edges: [], needs_focus: false },
             findings: [],
             matrix: { rows: [], total: 0 },
+            rules: { rows: [], total: 0 },
             selectedNode: null,
             activeTab: "overview",
             filters: {
@@ -96,6 +97,11 @@ export class AccessVisualizerAction extends Component {
         if (tab === "matrix" && this.state.dashboard?.latest) {
             this.api.permissionMatrix(this.state.dashboard.latest.id)
                 .then((matrix) => { this.state.matrix = matrix; })
+                .catch((error) => { this.state.error = error.message; });
+        }
+        if (tab === "rules" && this.state.dashboard?.latest) {
+            this.api.recordRules(this.state.dashboard.latest.id)
+                .then((rules) => { this.state.rules = rules; })
                 .catch((error) => { this.state.error = error.message; });
         }
         if (tab === "findings" && this.state.dashboard?.latest) {
