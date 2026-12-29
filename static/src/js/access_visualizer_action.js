@@ -21,6 +21,11 @@ export class AccessVisualizerAction extends Component {
             dashboard: null,
             graph: { nodes: [], edges: [], needs_focus: false },
             findings: [],
+            matrix: { rows: [], total: 0 },
+            rules: { rows: [], total: 0 },
+            users: { rows: [], total: 0 },
+            comparison: null,
+            audit: [],
             selectedNode: null,
             activeTab: "overview",
             filters: {
@@ -45,10 +50,18 @@ export class AccessVisualizerAction extends Component {
     }
 
     async reload() {
+        const previousSnapshotId = this.state.dashboard?.latest?.id;
         this.state.loading = true;
         this.state.error = null;
         try {
             this.state.dashboard = await this.api.dashboard(this.state.filters);
+            if (previousSnapshotId && previousSnapshotId !== this.state.dashboard.latest?.id) {
+                this.state.matrix = { rows: [], total: 0 };
+                this.state.rules = { rows: [], total: 0 };
+                if (["matrix", "rules", "users"].includes(this.state.activeTab) && this.state.dashboard.latest) {
+                    await this.loadEvidenceTab(this.state.activeTab, this.state.dashboard.latest.id);
+                }
+            }
             this.state.graph = this.state.dashboard.graph || { nodes: [], edges: [], needs_focus: false };
             const latest = this.state.dashboard.latest;
             this.state.findings = latest
@@ -92,6 +105,9 @@ export class AccessVisualizerAction extends Component {
     setTab(event) {
         const tab = event.currentTarget.dataset.tab;
         this.state.activeTab = tab;
+        if (["matrix", "rules", "users"].includes(tab) && this.state.dashboard?.latest) {
+            this.loadEvidenceTab(tab, this.state.dashboard.latest.id);
+        }
         if (tab === "findings" && this.state.dashboard?.latest) {
             this.api.findings(this.state.dashboard.latest.id, { limit: 500 })
                 .then((findings) => { this.state.findings = findings; })
@@ -99,8 +115,80 @@ export class AccessVisualizerAction extends Component {
         }
     }
 
+    async loadEvidenceTab(tab, snapshotId) {
+        try {
+            const filters = this.state.filters.search ? { search: this.state.filters.search } : {};
+            const result = tab === "matrix"
+                ? await this.api.permissionMatrix(snapshotId, filters)
+                : tab === "rules" ? await this.api.recordRules(snapshotId, filters) : await this.api.userInspector(snapshotId, filters);
+            if (this.state.dashboard?.latest?.id !== snapshotId) return;
+            if (tab === "matrix") this.state.matrix = result;
+            if (tab === "rules") this.state.rules = result;
+            if (tab === "users") this.state.users = result;
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to load evidence.");
+        }
+    }
+
     async openSnapshotHistory() {
         await this.action.doAction("odoo_access_visualizer.action_oav_snapshot");
+    }
+
+    async compareLatestSnapshot() {
+        try {
+            const result = await this.api.compareLatestSnapshots();
+            this.state.comparison = result;
+            this.state.activeTab = "compare";
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to compare snapshots.");
+        }
+    }
+
+    async openAuditHistory() {
+        try {
+            this.state.audit = await this.api.auditHistory();
+            this.state.activeTab = "audit";
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to load audit history.");
+        }
+    }
+
+    async openSourceRecord() {
+        const node = this.state.selectedNode?.node;
+        if (!node?.source_model || !node.source_id) return;
+        await this.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: node.source_model,
+            res_id: node.source_id,
+            views: [[false, "form"]],
+            target: "current",
+        });
+    }
+
+    async exportFindingsCsv() {
+        const snapshot = this.state.dashboard?.latest;
+        if (!snapshot) return;
+        try {
+            const file = await this.api.exportFindingsCsv(snapshot.id);
+            const link = document.createElement("a");
+            link.href = `data:${file.mime};base64,${file.content}`;
+            link.download = file.filename;
+            link.click();
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to export findings.");
+        }
+    }
+
+    async updateFindingWorkflow(event) {
+        const findingId = Number(event.currentTarget.dataset.findingId);
+        const state = event.currentTarget.value;
+        try {
+            await this.api.updateFindingWorkflow(findingId, state);
+            const latest = this.state.dashboard?.latest;
+            if (latest) this.state.findings = await this.api.findings(latest.id, { limit: 500 });
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to update finding.");
+        }
     }
 
     chooseLayer(event) {

@@ -71,3 +71,7 @@ class RuleAnalyzerTest(TransactionCase):
         )
         self.assertEqual(fields, {"company_id", "state"})
 
+    def test_inactive_rule_is_ignored(self):
+        inactive = SimpleNamespace(active=False)
+        self.assertEqual(record_rules.analyze(FakeGroupSet([inactive]), FakeNormalizer([])), [])
+

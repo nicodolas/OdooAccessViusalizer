@@ -31,3 +31,28 @@ jobs:
               ElementTree.parse(path)
           print("XML syntax OK")
           PY
+
+  odoo-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: syntax
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start PostgreSQL
+        run: docker compose up -d db
+      - name: Install module and run Odoo tests
+        run: >-
+          docker compose run --rm odoo odoo
+          -d oav_ci_test
+          -i odoo_access_visualizer
+          --without-demo=all
+          --test-enable
+          --test-tags /odoo_access_visualizer
+          --stop-after-init
+          --db_host=db
+          --db_user=odoo
+          --db_password=odoo
+          --http-port=8070
+      - name: Tear down Docker stack
+        if: always()
+        run: docker compose down -v

@@ -1,5 +1,8 @@
 import logging
 import time
+import base64
+import csv
+import io
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -116,6 +119,7 @@ class AccessSnapshot(models.Model):
                     "error_message": False,
                 }
             )
+            snapshot._record_audit_events()
             snapshot._apply_retention()
             self.env.cr.commit()
         except Exception as exc:
@@ -132,6 +136,32 @@ class AccessSnapshot(models.Model):
             )
             self.env.cr.commit()
         return True
+
+    def _record_audit_events(self):
+        self.ensure_one()
+        previous = self.search(
+            [("state", "=", "completed"), ("id", "!=", self.id)],
+            order="completed_at desc, id desc", limit=1,
+        )
+        if not previous:
+            return
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        before = {node.node_key: node for node in Node.search([("snapshot_id", "=", previous.id)])}
+        after = {node.node_key: node for node in Node.search([("snapshot_id", "=", self.id)])}
+        values = []
+        for key in after.keys() - before.keys():
+            node = after[key]
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "added", "new_value": node.metadata_json or {}, "evidence": {"node_type": node.node_type, "label": node.label}})
+        for key in before.keys() - after.keys():
+            node = before[key]
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "removed", "old_value": node.metadata_json or {}, "evidence": {"node_type": node.node_type, "label": node.label}})
+        for key in before.keys() & after.keys():
+            old = before[key].metadata_json or {}
+            new = after[key].metadata_json or {}
+            if old != new:
+                values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": after[key].source_model or "snapshot.node", "source_key": key, "change_type": "modified", "old_value": old, "new_value": new, "evidence": {"node_type": after[key].node_type, "label": after[key].label}})
+        if values:
+            self.env["oav.access.audit.event"].sudo().create(values)
 
     @api.model
     def _claim_next_scan(self):
@@ -230,3 +260,76 @@ class AccessSnapshot(models.Model):
         if not snapshot or snapshot.state != "completed":
             return []
         return AccessGraphQuery(self.env).get_findings(snapshot, filters or {})
+
+    @api.model
+    def get_permission_matrix(self, snapshot_id, filters=None):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be inspected."))
+        return AccessGraphQuery(self.env).get_permission_matrix(snapshot, filters or {})
+
+    @api.model
+    def get_record_rule_explorer(self, snapshot_id, filters=None):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be inspected."))
+        return AccessGraphQuery(self.env).get_record_rule_explorer(snapshot, filters or {})
+
+    @api.model
+    def get_user_inspector(self, snapshot_id, filters=None):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be inspected."))
+        return AccessGraphQuery(self.env).get_user_inspector(snapshot, filters or {})
+
+    @api.model
+    def compare_snapshots(self, left_id, right_id):
+        self._check_visualizer_access()
+        left = self.browse(left_id).exists()
+        right = self.browse(right_id).exists()
+        if not left or not right or left.state != "completed" or right.state != "completed":
+            raise UserError(_("Only completed snapshots can be compared."))
+        return AccessGraphQuery(self.env).compare_snapshots(left, right)
+
+    @api.model
+    def compare_latest_snapshots(self):
+        self._check_visualizer_access()
+        snapshots = self.search([("state", "=", "completed")], order="completed_at desc, id desc", limit=2)
+        if len(snapshots) < 2:
+            raise UserError(_("At least two completed snapshots are required for comparison."))
+        return AccessGraphQuery(self.env).compare_snapshots(snapshots[1], snapshots[0])
+
+    @api.model
+    def get_audit_history(self, limit=500):
+        self._check_visualizer_access()
+        events = self.env["oav.access.audit.event"].sudo().search([], order="changed_at desc, id desc", limit=min(int(limit), 1000))
+        return [{"id": event.id, "changed_at": event.changed_at, "changed_by": event.changed_by.display_name, "source_model": event.source_model, "source_key": event.source_key, "change_type": event.change_type, "old_value": event.old_value or {}, "new_value": event.new_value or {}, "evidence": event.evidence or {}} for event in events]
+
+    @api.model
+    def export_findings_csv(self, snapshot_id):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be exported."))
+        findings = self.env["oav.access.finding"].sudo().search([("snapshot_id", "=", snapshot.id)], order="severity desc, id")
+        stream = io.StringIO(newline="")
+        writer = csv.writer(stream)
+        writer.writerow(["ID", "Risk", "Severity", "Certainty", "Workflow", "Type", "Title", "Model", "Description", "Recommendation"])
+        for finding in findings:
+            writer.writerow([finding.id, finding.risk_level, finding.severity, finding.certainty, finding.workflow_state, finding.finding_type, finding.title, finding.model_name or "", finding.description, finding.recommendation or ""])
+        payload = base64.b64encode(stream.getvalue().encode("utf-8-sig")).decode("ascii")
+        return {"filename": f"access-findings-{snapshot.id}.csv", "content": payload, "mime": "text/csv;charset=utf-8"}
+
+    @api.model
+    def update_finding_workflow(self, finding_id, state, note=""):
+        self._check_visualizer_access()
+        if state not in {"open", "accepted", "remediated", "ignored"}:
+            raise UserError(_("Invalid finding workflow state."))
+        finding = self.env["oav.access.finding"].sudo().browse(finding_id).exists()
+        if not finding:
+            raise UserError(_("The requested finding no longer exists."))
+        finding.write({"workflow_state": state, "workflow_note": note or False, "workflow_updated_by": self.env.user.id, "workflow_updated_at": fields.Datetime.now()})
+        return {"id": finding.id, "workflow_state": finding.workflow_state, "workflow_note": finding.workflow_note or "", "updated_by": finding.workflow_updated_by.display_name, "updated_at": finding.workflow_updated_at}

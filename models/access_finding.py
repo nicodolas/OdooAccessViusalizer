@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class AccessFinding(models.Model):
@@ -26,6 +26,10 @@ class AccessFinding(models.Model):
         default="warning",
         index=True,
     )
+    risk_level = fields.Selection(
+        [("critical", "Critical"), ("high", "High"), ("medium", "Medium"), ("low", "Low")],
+        compute="_compute_risk_level", store=True, index=True,
+    )
     certainty = fields.Selection(
         [
             ("deterministic", "Deterministic"),
@@ -44,4 +48,20 @@ class AccessFinding(models.Model):
     affected_node_keys = fields.Json(default=list)
     affected_edge_keys = fields.Json(default=list)
     fingerprint = fields.Char(index=True)
+    workflow_state = fields.Selection(
+        [("open", "Open"), ("accepted", "Accepted"), ("remediated", "Remediated"), ("ignored", "Ignored")],
+        required=True, default="open", index=True,
+    )
+    workflow_note = fields.Text()
+    workflow_updated_by = fields.Many2one("res.users", readonly=True)
+    workflow_updated_at = fields.Datetime(readonly=True)
+
+    @api.depends("severity", "certainty")
+    def _compute_risk_level(self):
+        for finding in self:
+            finding.risk_level = {
+                "critical": "critical",
+                "warning": "high" if finding.certainty == "deterministic" else "medium",
+                "info": "low",
+            }.get(finding.severity, "medium")
 

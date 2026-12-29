@@ -43,11 +43,15 @@
                     <div class="oav_sidebar_label">WORKSPACE</div>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'overview' ? 'is_active' : ''" data-tab="overview" t-on-click="setTab"><i class="fa fa-dashboard"/><span>Overview</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'graph' ? 'is_active' : ''" data-tab="graph" t-on-click="setTab"><i class="fa fa-share-alt"/><span>Access map</span></button>
+                    <button class="oav_nav_item" aria-label="Permission matrix" t-att-class="state.activeTab === 'matrix' ? 'is_active' : ''" data-tab="matrix" t-on-click="setTab"><i class="fa fa-table"/><span>Permission matrix</span></button>
+                    <button class="oav_nav_item" aria-label="Record rules" t-att-class="state.activeTab === 'rules' ? 'is_active' : ''" data-tab="rules" t-on-click="setTab"><i class="fa fa-filter"/><span>Record rules</span></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'users' ? 'is_active' : ''" data-tab="users" t-on-click="setTab"><i class="fa fa-users"/><span>User inspector</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'findings' ? 'is_active' : ''" data-tab="findings" t-on-click="setTab"><i class="fa fa-shield"/><span>Findings</span><b><t t-esc="state.dashboard.latest.finding_count"/></b></button>
                     <div class="oav_sidebar_label">OPERATIONS</div>
                     <button class="oav_nav_item" t-on-click="openSnapshotHistory"><i class="fa fa-history"/><span>Scan history</span></button>
-                    <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-columns"/><span>Compare</span><em>soon</em></button>
-                    <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-file-text-o"/><span>Reports</span><em>soon</em></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'compare' ? 'is_active' : ''" t-on-click="compareLatestSnapshot" aria-label="Compare snapshots"><i class="fa fa-columns"/><span>Compare latest</span></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'audit' ? 'is_active' : ''" t-on-click="openAuditHistory" aria-label="Audit history"><i class="fa fa-history"/><span>Audit history</span></button>
+                    <button class="oav_nav_item" t-on-click="exportFindingsCsv" aria-label="Export findings CSV"><i class="fa fa-file-text-o"/><span>Export findings CSV</span></button>
                     <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
                 </aside>
                 <main class="oav_main">
@@ -144,10 +148,11 @@
                         <div t-if="!state.findings.length" class="oav_no_findings">No findings in this snapshot.</div>
                         <div t-else="" class="oav_findings oav_findings_preview">
                             <button t-foreach="state.findings" t-as="finding" t-key="finding.id" class="oav_finding" t-att-data-finding-id="finding.id" t-att-class="`oav_finding oav_finding_${finding.severity}`" t-on-click="focusFinding">
-                                <span class="oav_finding_severity"><t t-esc="finding.severity"/></span>
+                                <span class="oav_finding_severity"><t t-esc="finding.risk_level || finding.severity"/></span>
                                 <span class="oav_finding_body">
                                     <strong><t t-esc="finding.title"/></strong>
                                     <span><t t-esc="finding.description"/></span>
+                                    <select class="oav_finding_state" t-att-data-finding-id="finding.id" t-on-change="updateFindingWorkflow"><option value="open" t-att-selected="finding.workflow_state === 'open'">Open</option><option value="accepted" t-att-selected="finding.workflow_state === 'accepted'">Accepted</option><option value="remediated" t-att-selected="finding.workflow_state === 'remediated'">Remediated</option><option value="ignored" t-att-selected="finding.workflow_state === 'ignored'">Ignored</option></select>
                                 </span>
                                 <span class="oav_finding_arrow">↗</span>
                             </button>
@@ -200,6 +205,7 @@
                             <div t-if="state.selectedNode" class="oav_detail">
                                 <h3><t t-esc="state.selectedNode.node.label"/></h3>
                                 <div class="oav_detail_type"><t t-esc="state.selectedNode.node.type"/></div>
+                                <button class="btn oav_btn oav_btn_ghost oav_source_open" t-on-click="openSourceRecord"><i class="fa fa-external-link me-1"/>Open in Odoo</button>
                                 <dl>
                                     <dt>Source</dt><dd><t t-esc="state.selectedNode.node.source_model"/> #<t t-esc="state.selectedNode.node.source_id"/></dd>
                                     <dt>Module</dt><dd><t t-esc="state.selectedNode.node.module"/></dd>
@@ -233,15 +239,43 @@
                     </div>
                     <div class="oav_findings oav_findings_full">
                         <button t-foreach="state.findings" t-as="finding" t-key="finding.id" class="oav_finding" t-att-data-finding-id="finding.id" t-att-class="`oav_finding oav_finding_${finding.severity}`" t-on-click="focusFinding">
-                            <span class="oav_finding_severity"><t t-esc="finding.severity"/></span>
+                            <span class="oav_finding_severity"><t t-esc="finding.risk_level || finding.severity"/></span>
                             <span class="oav_finding_body">
                                 <strong><t t-esc="finding.title"/></strong>
                                 <span><t t-esc="finding.description"/></span>
-                                <small><t t-esc="finding.recommendation"/></small>
+                                <small><t t-esc="finding.recommendation"/></small><select class="oav_finding_state" t-att-data-finding-id="finding.id" t-on-change="updateFindingWorkflow"><option value="open" t-att-selected="finding.workflow_state === 'open'">Open</option><option value="accepted" t-att-selected="finding.workflow_state === 'accepted'">Accepted</option><option value="remediated" t-att-selected="finding.workflow_state === 'remediated'">Remediated</option><option value="ignored" t-att-selected="finding.workflow_state === 'ignored'">Ignored</option></select>
                             </span>
                             <span class="oav_finding_arrow">↗</span>
                         </button>
                     </div>
+                </section>
+                <section t-if="state.activeTab === 'matrix'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">ACL EVIDENCE</div><h2>Permission matrix</h2><p>ACL permissions are additive. Record rules may further restrict runtime access.</p></div></div>
+                    <div class="oav_matrix_panel"><div class="oav_panel_header"><h2><t t-esc="state.matrix.total"/> ACL rows</h2><span class="oav_map_hint">Snapshot: <t t-esc="state.dashboard.latest.name"/></span></div><div t-if="state.matrix.limited" class="oav_budget_notice">Showing first 1,000 rows. Narrow the search to inspect all matching ACLs.</div>
+                        <div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>Model</th><th>ACL</th><th>Group scope</th><th>Module</th><th>Read</th><th>Write</th><th>Create</th><th>Delete</th><th>State</th></tr></thead><tbody><tr t-foreach="state.matrix.rows" t-as="row" t-key="row.id"><td><strong><t t-esc="row.model"/></strong><small><t t-esc="row.model_label"/></small></td><td><t t-esc="row.acl"/></td><td><t t-esc="row.group"/></td><td><t t-esc="row.source_module"/></td><td><span t-att-class="row.read ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.read ? '✓' : '—'"/></span></td><td><span t-att-class="row.write ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.write ? '✓' : '—'"/></span></td><td><span t-att-class="row.create ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.create ? '✓' : '—'"/></span></td><td><span t-att-class="row.unlink ? 'oav_perm_yes' : 'oav_perm_no'"><t t-esc="row.unlink ? '✓' : '—'"/></span></td><td><span t-att-class="row.active ? 'oav_state_active' : 'oav_state_inactive'"><t t-esc="row.active ? 'Active' : 'Inactive'"/></span></td></tr></tbody></table></div>
+                    </div>
+                </section>
+                <section t-if="state.activeTab === 'rules'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">RULE EVIDENCE</div><h2>Record rule explorer</h2><p>Configured domains are shown verbatim. Dynamic runtime context is not evaluated.</p></div></div>
+                    <div class="oav_matrix_panel"><div class="oav_panel_header"><h2><t t-esc="state.rules.total"/> rules</h2><span class="oav_map_hint">Read-only evidence view</span></div><div t-if="state.rules.limited" class="oav_budget_notice">Showing first 1,000 rules. Use the global search to narrow the evidence set.</div>
+                        <div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>Rule</th><th>Model</th><th>Domain</th><th>Scope</th><th>Modes</th><th>State</th></tr></thead><tbody><tr t-foreach="state.rules.rows" t-as="row" t-key="row.id"><td><strong><t t-esc="row.rule"/></strong></td><td><t t-esc="row.model"/><small><t t-esc="row.model_label"/></small></td><td><code class="oav_domain"><t t-esc="row.domain"/></code></td><td><span t-if="row.global" class="oav_scope_global">Global</span><span t-else="" class="oav_scope_group">Group</span></td><td><span t-if="row.read">R </span><span t-if="row.write">W </span><span t-if="row.create">C </span><span t-if="row.unlink">D</span></td><td><span t-att-class="row.active ? 'oav_state_active' : 'oav_state_inactive'"><t t-esc="row.active ? 'Active' : 'Inactive'"/></span></td></tr></tbody></table></div>
+                    </div>
+                </section>
+                <section t-if="state.activeTab === 'users'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">IDENTITY EVIDENCE</div><h2>User permission inspector</h2><p>Inspect assigned groups and inherited access paths from the selected snapshot.</p></div></div>
+                    <div class="oav_matrix_panel"><div class="oav_panel_header"><h2><t t-esc="state.users.total"/> users</h2><span class="oav_map_hint">Context-dependent access is explicitly not inferred</span></div><div t-if="state.users.limited" class="oav_budget_notice">Showing first 500 users. Use the global search to narrow the evidence set.</div>
+                        <div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>User</th><th>Login</th><th>Status</th><th>Assigned groups</th><th>Evidence note</th></tr></thead><tbody><tr t-foreach="state.users.rows" t-as="row" t-key="row.id"><td><strong><t t-esc="row.user"/></strong></td><td><code><t t-esc="row.login"/></code></td><td><span t-att-class="row.active ? 'oav_state_active' : 'oav_state_inactive'"><t t-esc="row.active ? 'Active' : 'Inactive'"/></span></td><td><span t-foreach="row.groups" t-as="group" t-key="group.id" class="oav_mode_chip"><t t-esc="group.name"/></span><span t-if="!row.groups.length" class="oav_map_hint">No assigned group</span></td><td><small><t t-esc="row.note"/></small></td></tr></tbody></table></div>
+                    </div>
+                </section>
+                <section t-if="state.activeTab === 'compare'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">CHANGE ANALYSIS</div><h2>Snapshot comparison</h2><p>Stable node keys classify added, removed and modified security objects.</p></div></div>
+                    <div t-if="state.comparison" class="oav_kpis"><article class="oav_kpi"><span class="oav_kpi_label">Added</span><strong><t t-esc="state.comparison.counts.added"/></strong></article><article class="oav_kpi"><span class="oav_kpi_label">Removed</span><strong><t t-esc="state.comparison.counts.removed"/></strong></article><article class="oav_kpi"><span class="oav_kpi_label">Changed</span><strong><t t-esc="state.comparison.counts.changed"/></strong></article></div>
+                    <div t-if="state.comparison?.limited" class="oav_budget_notice">Comparison display is capped at 1,000 rows per category.</div>
+                    <div t-if="state.comparison" class="oav_matrix_panel"><div class="oav_panel_header"><h2>Modified security objects</h2><span class="oav_map_hint"><t t-esc="state.comparison.left.name"/> → <t t-esc="state.comparison.right.name"/></span></div><div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>Key</th><th>Before</th><th>After</th></tr></thead><tbody><tr t-foreach="state.comparison.changed" t-as="item" t-key="item.key"><td><code><t t-esc="item.key"/></code></td><td><pre><t t-esc="formatJson(item.before)"/></pre></td><td><pre><t t-esc="formatJson(item.after)"/></pre></td></tr></tbody></table></div></div>
+                </section>
+                <section t-if="state.activeTab === 'audit'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">CHANGE LOG</div><h2>Audit history</h2><p>Changes inferred by comparing completed security snapshots.</p></div></div>
+                    <div class="oav_matrix_panel"><div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>When</th><th>Actor</th><th>Type</th><th>Source</th><th>Evidence</th></tr></thead><tbody><tr t-foreach="state.audit" t-as="event" t-key="event.id"><td><t t-esc="event.changed_at"/></td><td><t t-esc="event.changed_by"/></td><td><span t-att-class="`oav_audit_${event.change_type}`"><t t-esc="event.change_type"/></span></td><td><code><t t-esc="event.source_model"/>:<t t-esc="event.source_key"/></code></td><td><pre><t t-esc="formatJson(event.change_type === 'removed' ? event.old_value : event.new_value)"/></pre></td></tr></tbody></table></div></div>
                 </section>
                 </main>
             </div>

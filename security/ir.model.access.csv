@@ -3,4 +3,5 @@ access_oav_snapshot_system,oav.access.snapshot system,model_oav_access_snapshot,
 access_oav_snapshot_node_system,oav.access.snapshot.node system,model_oav_access_snapshot_node,base.group_system,1,1,1,1
 access_oav_snapshot_edge_system,oav.access.snapshot.edge system,model_oav_access_snapshot_edge,base.group_system,1,1,1,1
 access_oav_finding_system,oav.access.finding system,model_oav_access_finding,base.group_system,1,1,1,1
+access_oav_audit_event_system,oav.access.audit.event system,model_oav_access_audit_event,base.group_system,1,1,1,1
 

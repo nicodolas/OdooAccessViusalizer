@@ -203,6 +203,9 @@ class AccessGraphQuery:
                 "id": finding.id,
                 "type": finding.finding_type,
                 "severity": finding.severity,
+                "risk_level": finding.risk_level,
+                "workflow_state": finding.workflow_state,
+                "workflow_note": finding.workflow_note or "",
                 "certainty": finding.certainty,
                 "title": finding.title,
                 "description": finding.description,
@@ -214,6 +217,95 @@ class AccessGraphQuery:
             }
             for finding in findings
         ]
+
+    def get_permission_matrix(self, snapshot, filters=None):
+        """Return an evidence-backed ACL matrix from the selected snapshot.
+
+        This is intentionally an ACL matrix, not a claim about final runtime
+        access: record rules and request context can still restrict a result.
+        """
+        filters = filters or {}
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        acl_domain = [("snapshot_id", "=", snapshot.id), ("node_type", "=", "acl")]
+        acl_nodes = Node.search(acl_domain, order="label, id")
+        model_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
+        group_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
+        rows = []
+        for acl in acl_nodes:
+            metadata = acl.metadata_json or {}
+            model_id = metadata.get("model_id")
+            model_node = model_by_id.get(model_id)
+            model_name = model_node.technical_name or model_node.label if model_node else "Unknown model"
+            if filters.get("search") and filters["search"].lower() not in f"{model_name} {acl.label}".lower():
+                continue
+            group = group_by_id.get(metadata.get("group_id"))
+            rows.append({"id": acl.id, "acl_key": acl.node_key, "model": model_name, "model_label": model_node.label if model_node else model_name, "acl": acl.label, "group_id": metadata.get("group_id") or False, "group": group.label if group else "All users", "active": bool(metadata.get("active", True)), "read": bool(metadata.get("perm_read")), "write": bool(metadata.get("perm_write")), "create": bool(metadata.get("perm_create")), "unlink": bool(metadata.get("perm_unlink")), "source_module": acl.module or "unknown", "note": "ACL union; record rules may further restrict runtime access."})
+        total = len(rows)
+        return {"rows": rows[:1000], "total": total, "limited": total > 1000}
+
+    def get_record_rule_explorer(self, snapshot, filters=None):
+        """Return rule evidence without evaluating dynamic domains."""
+        filters = filters or {}
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        rules = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "rule")], order="label, id")
+        model_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
+        rows = []
+        for rule in rules:
+            metadata = rule.metadata_json or {}
+            model_id = metadata.get("model_id")
+            model = model_by_id.get(model_id)
+            model_name = model.technical_name or model.label if model else "Unknown model"
+            if filters.get("search") and filters["search"].lower() not in f"{model_name} {rule.label} {metadata.get('domain_force', '')}".lower():
+                continue
+            rows.append({"id": rule.id, "rule": rule.label, "model": model_name, "model_label": model.label if model else model_name, "domain": metadata.get("domain_force") or "[]", "global": bool(metadata.get("global")), "active": bool(metadata.get("active", True)), "read": bool(metadata.get("perm_read")), "write": bool(metadata.get("perm_write")), "create": bool(metadata.get("perm_create")), "unlink": bool(metadata.get("perm_unlink")), "note": "Domain is shown as configured; runtime context and dynamic values are not evaluated."})
+        total = len(rows)
+        return {"rows": rows[:1000], "total": total, "limited": total > 1000}
+
+    def get_user_inspector(self, snapshot, filters=None):
+        """Return user group membership and security-object counts."""
+        filters = filters or {}
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        Edge = self.env["oav.access.snapshot.edge"].sudo()
+        users = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "user")], order="label, id", limit=500)
+        edges = Edge.search([("snapshot_id", "=", snapshot.id), ("edge_type", "in", ["membership", "implied", "grants", "applies"] )])
+        by_source = {}
+        for edge in edges:
+            by_source.setdefault(edge.source_key, []).append(edge)
+        groups = {node.node_key: node for node in Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
+        implied = {}
+        for edge in edges:
+            if edge.edge_type == "implied":
+                implied.setdefault(edge.source_key, set()).add(edge.target_key)
+        rows = []
+        for user in users:
+            if filters.get("search") and filters["search"].lower() not in f"{user.label} {user.technical_name or ''}".lower():
+                continue
+            memberships = [edge.target_key for edge in by_source.get(user.node_key, []) if edge.edge_type == "membership"]
+            all_groups = set(memberships)
+            pending = list(memberships)
+            while pending:
+                group_key = pending.pop()
+                for implied_key in implied.get(group_key, set()):
+                    if implied_key not in all_groups:
+                        all_groups.add(implied_key)
+                        pending.append(implied_key)
+            group_nodes = [groups[key] for key in all_groups if key in groups]
+            rows.append({"id": user.id, "user": user.label, "login": user.technical_name or "", "active": bool((user.metadata_json or {}).get("active", True)), "groups": [{"id": group.id, "name": group.label} for group in group_nodes], "group_count": len(group_nodes), "note": "Membership evidence from snapshot; ACL and record rules still depend on model and runtime context."})
+        return {"rows": rows, "total": len(rows), "limited": len(users) >= 500}
+
+    def compare_snapshots(self, left, right):
+        """Compare normalized snapshot nodes using stable source keys."""
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        def index(snapshot):
+            return {node.node_key: {"type": node.node_type, "label": node.label, "technical_name": node.technical_name or "", "module": node.module or "", "metadata": node.metadata_json or {}} for node in Node.search([("snapshot_id", "=", snapshot.id)])}
+        before, after = index(left), index(right)
+        added = [{"key": key, **value} for key, value in after.items() if key not in before]
+        removed = [{"key": key, **value} for key, value in before.items() if key not in after]
+        changed = []
+        for key in before.keys() & after.keys():
+            if before[key] != after[key]:
+                changed.append({"key": key, "before": before[key], "after": after[key]})
+        return {"left": {"id": left.id, "name": left.name}, "right": {"id": right.id, "name": right.name}, "added": added[:1000], "removed": removed[:1000], "changed": changed[:1000], "counts": {"added": len(added), "removed": len(removed), "changed": len(changed)}, "limited": any(len(items) > 1000 for items in (added, removed, changed))}
 
     def get_overview(self, snapshot):
         if not snapshot:
