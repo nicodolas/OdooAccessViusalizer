@@ -30,6 +30,7 @@ jobs:
           for path in Path(".").rglob("*.xml"):
               ElementTree.parse(path)
           print("XML syntax OK")
+          PY
 
   odoo-runtime:
     runs-on: ubuntu-latest
@@ -55,4 +56,3 @@ jobs:
       - name: Tear down Docker stack
         if: always()
         run: docker compose down -v
-          PY
