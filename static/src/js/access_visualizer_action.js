@@ -23,6 +23,7 @@ export class AccessVisualizerAction extends Component {
             findings: [],
             matrix: { rows: [], total: 0 },
             rules: { rows: [], total: 0 },
+            users: { rows: [], total: 0 },
             selectedNode: null,
             activeTab: "overview",
             filters: {
@@ -109,6 +110,12 @@ export class AccessVisualizerAction extends Component {
             const snapshotId = this.state.dashboard.latest.id;
             this.api.recordRules(snapshotId)
                 .then((rules) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.rules = rules; })
+                .catch((error) => { this.state.error = error.message; });
+        }
+        if (tab === "users" && this.state.dashboard?.latest) {
+            const snapshotId = this.state.dashboard.latest.id;
+            this.api.userInspector(snapshotId)
+                .then((users) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.users = users; })
                 .catch((error) => { this.state.error = error.message; });
         }
         if (tab === "findings" && this.state.dashboard?.latest) {

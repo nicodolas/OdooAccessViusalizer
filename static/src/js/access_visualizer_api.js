@@ -31,5 +31,9 @@ export class AccessVisualizerApi {
     recordRules(snapshotId, filters = {}) {
         return this.orm.call(this.model, "get_record_rule_explorer", [snapshotId, filters]);
     }
+
+    userInspector(snapshotId, filters = {}) {
+        return this.orm.call(this.model, "get_user_inspector", [snapshotId, filters]);
+    }
 }
 

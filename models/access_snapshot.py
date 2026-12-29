@@ -246,3 +246,11 @@ class AccessSnapshot(models.Model):
         if not snapshot or snapshot.state != "completed":
             raise UserError(_("Only a completed snapshot can be inspected."))
         return AccessGraphQuery(self.env).get_record_rule_explorer(snapshot, filters or {})
+
+    @api.model
+    def get_user_inspector(self, snapshot_id, filters=None):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be inspected."))
+        return AccessGraphQuery(self.env).get_user_inspector(snapshot, filters or {})

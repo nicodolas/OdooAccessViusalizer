@@ -258,6 +258,26 @@ class AccessGraphQuery:
         total = len(rows)
         return {"rows": rows[:1000], "total": total, "limited": total > 1000}
 
+    def get_user_inspector(self, snapshot, filters=None):
+        """Return user group membership and security-object counts."""
+        filters = filters or {}
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        Edge = self.env["oav.access.snapshot.edge"].sudo()
+        users = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "user")], order="label, id", limit=500)
+        edges = Edge.search([("snapshot_id", "=", snapshot.id), ("edge_type", "in", ["membership", "implied", "grants", "applies"] )])
+        by_source = {}
+        for edge in edges:
+            by_source.setdefault(edge.source_key, []).append(edge)
+        groups = {node.node_key: node for node in Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
+        rows = []
+        for user in users:
+            if filters.get("search") and filters["search"].lower() not in f"{user.label} {user.technical_name or ''}".lower():
+                continue
+            memberships = [edge.target_key for edge in by_source.get(user.node_key, []) if edge.edge_type == "membership"]
+            group_nodes = [groups[key] for key in memberships if key in groups]
+            rows.append({"id": user.id, "user": user.label, "login": user.technical_name or "", "active": bool((user.metadata_json or {}).get("active", True)), "groups": [{"id": group.id, "name": group.label} for group in group_nodes], "group_count": len(group_nodes), "note": "Membership evidence from snapshot; ACL and record rules still depend on model and runtime context."})
+        return {"rows": rows, "total": len(rows), "limited": len(users) >= 500}
+
     def get_overview(self, snapshot):
         if not snapshot:
             return {
