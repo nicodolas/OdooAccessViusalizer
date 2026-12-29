@@ -180,6 +180,20 @@ export class AccessVisualizerAction extends Component {
         }
     }
 
+    async exportFindingsXlsx() {
+        const snapshot = this.state.dashboard?.latest;
+        if (!snapshot) return;
+        try {
+            const file = await this.api.exportFindingsXlsx(snapshot.id);
+            const link = document.createElement("a");
+            link.href = `data:${file.mime};base64,${file.content}`;
+            link.download = file.filename;
+            link.click();
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to export findings.");
+        }
+    }
+
     async updateFindingWorkflow(event) {
         const findingId = Number(event.currentTarget.dataset.findingId);
         const state = event.currentTarget.value;
