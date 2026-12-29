@@ -205,6 +205,7 @@
                             <div t-if="state.selectedNode" class="oav_detail">
                                 <h3><t t-esc="state.selectedNode.node.label"/></h3>
                                 <div class="oav_detail_type"><t t-esc="state.selectedNode.node.type"/></div>
+                                <button class="btn oav_btn oav_btn_ghost oav_source_open" t-on-click="openSourceRecord"><i class="fa fa-external-link me-1"/>Open in Odoo</button>
                                 <dl>
                                     <dt>Source</dt><dd><t t-esc="state.selectedNode.node.source_model"/> #<t t-esc="state.selectedNode.node.source_id"/></dd>
                                     <dt>Module</dt><dd><t t-esc="state.selectedNode.node.module"/></dd>

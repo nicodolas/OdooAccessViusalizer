@@ -167,6 +167,7 @@
     .oav_detail_panel h2 { margin: 5px 0 20px; font-size: 1.18rem; }
     .oav_detail h3 { font-size: 1.2rem; }
     .oav_detail_type { display: inline-block; margin: 8px 0; padding: 4px 7px; background: var(--oav-accent); font: 700 .65rem "IBM Plex Mono", monospace; text-transform: uppercase; }
+    .oav_source_open { display: block; margin: 4px 0 14px; }
     .oav_detail dl { display: grid; grid-template-columns: 64px 1fr; gap: 7px; margin: 15px 0; font-size: .82rem; }
     .oav_detail dt { color: var(--oav-muted); }
     .oav_detail dd { margin: 0; overflow-wrap: anywhere; }

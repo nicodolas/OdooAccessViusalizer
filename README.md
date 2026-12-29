@@ -76,6 +76,8 @@ security screens to remediate a finding.
   vulnerability.
 - Effective runtime access must still be confirmed with Odoo's native access
   checks in the relevant user/company/request context.
+- The auditor opens source records in Odoo's standard forms for configuration
+  changes; it does not bypass Odoo security or write ACLs/rules with `sudo()`.
 
 Selecting a node opens an evidence path listing related ACLs, rules, groups,
 models and menus. CRUD capabilities are shown when they are available on the

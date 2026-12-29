@@ -153,6 +153,18 @@ export class AccessVisualizerAction extends Component {
         }
     }
 
+    async openSourceRecord() {
+        const node = this.state.selectedNode?.node;
+        if (!node?.source_model || !node.source_id) return;
+        await this.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: node.source_model,
+            res_id: node.source_id,
+            views: [[false, "form"]],
+            target: "current",
+        });
+    }
+
     async exportFindingsCsv() {
         const snapshot = this.state.dashboard?.latest;
         if (!snapshot) return;
