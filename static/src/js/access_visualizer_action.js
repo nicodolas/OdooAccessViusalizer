@@ -47,10 +47,15 @@ export class AccessVisualizerAction extends Component {
     }
 
     async reload() {
+        const previousSnapshotId = this.state.dashboard?.latest?.id;
         this.state.loading = true;
         this.state.error = null;
         try {
             this.state.dashboard = await this.api.dashboard(this.state.filters);
+            if (previousSnapshotId && previousSnapshotId !== this.state.dashboard.latest?.id) {
+                this.state.matrix = { rows: [], total: 0 };
+                this.state.rules = { rows: [], total: 0 };
+            }
             this.state.graph = this.state.dashboard.graph || { nodes: [], edges: [], needs_focus: false };
             const latest = this.state.dashboard.latest;
             this.state.findings = latest
@@ -95,13 +100,15 @@ export class AccessVisualizerAction extends Component {
         const tab = event.currentTarget.dataset.tab;
         this.state.activeTab = tab;
         if (tab === "matrix" && this.state.dashboard?.latest) {
-            this.api.permissionMatrix(this.state.dashboard.latest.id)
-                .then((matrix) => { this.state.matrix = matrix; })
+            const snapshotId = this.state.dashboard.latest.id;
+            this.api.permissionMatrix(snapshotId)
+                .then((matrix) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.matrix = matrix; })
                 .catch((error) => { this.state.error = error.message; });
         }
         if (tab === "rules" && this.state.dashboard?.latest) {
-            this.api.recordRules(this.state.dashboard.latest.id)
-                .then((rules) => { this.state.rules = rules; })
+            const snapshotId = this.state.dashboard.latest.id;
+            this.api.recordRules(snapshotId)
+                .then((rules) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.rules = rules; })
                 .catch((error) => { this.state.error = error.message; });
         }
         if (tab === "findings" && this.state.dashboard?.latest) {

@@ -223,10 +223,10 @@ class AccessGraphQuery:
         """
         filters = filters or {}
         Node = self.env["oav.access.snapshot.node"].sudo()
-        Edge = self.env["oav.access.snapshot.edge"].sudo()
         acl_domain = [("snapshot_id", "=", snapshot.id), ("node_type", "=", "acl")]
-        acl_nodes = Node.search(acl_domain, order="label, id", limit=1000)
+        acl_nodes = Node.search(acl_domain, order="label, id")
         model_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
+        group_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
         rows = []
         for acl in acl_nodes:
             metadata = acl.metadata_json or {}
@@ -235,14 +235,16 @@ class AccessGraphQuery:
             model_name = model_node.technical_name or model_node.label if model_node else "Unknown model"
             if filters.get("search") and filters["search"].lower() not in f"{model_name} {acl.label}".lower():
                 continue
-            rows.append({"id": acl.id, "acl_key": acl.node_key, "model": model_name, "model_label": model_node.label if model_node else model_name, "acl": acl.label, "group_id": metadata.get("group_id") or False, "active": bool(metadata.get("active", True)), "read": bool(metadata.get("perm_read")), "write": bool(metadata.get("perm_write")), "create": bool(metadata.get("perm_create")), "unlink": bool(metadata.get("perm_unlink")), "source_module": acl.module or "unknown", "note": "ACL union; record rules may further restrict runtime access."})
-        return {"rows": rows, "total": len(rows), "limited": len(rows) >= 1000}
+            group = group_by_id.get(metadata.get("group_id"))
+            rows.append({"id": acl.id, "acl_key": acl.node_key, "model": model_name, "model_label": model_node.label if model_node else model_name, "acl": acl.label, "group_id": metadata.get("group_id") or False, "group": group.label if group else "All users", "active": bool(metadata.get("active", True)), "read": bool(metadata.get("perm_read")), "write": bool(metadata.get("perm_write")), "create": bool(metadata.get("perm_create")), "unlink": bool(metadata.get("perm_unlink")), "source_module": acl.module or "unknown", "note": "ACL union; record rules may further restrict runtime access."})
+        total = len(rows)
+        return {"rows": rows[:1000], "total": total, "limited": total > 1000}
 
     def get_record_rule_explorer(self, snapshot, filters=None):
         """Return rule evidence without evaluating dynamic domains."""
         filters = filters or {}
         Node = self.env["oav.access.snapshot.node"].sudo()
-        rules = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "rule")], order="label, id", limit=1000)
+        rules = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "rule")], order="label, id")
         model_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
         rows = []
         for rule in rules:
@@ -253,7 +255,8 @@ class AccessGraphQuery:
             if filters.get("search") and filters["search"].lower() not in f"{model_name} {rule.label} {metadata.get('domain_force', '')}".lower():
                 continue
             rows.append({"id": rule.id, "rule": rule.label, "model": model_name, "model_label": model.label if model else model_name, "domain": metadata.get("domain_force") or "[]", "global": bool(metadata.get("global")), "active": bool(metadata.get("active", True)), "read": bool(metadata.get("perm_read")), "write": bool(metadata.get("perm_write")), "create": bool(metadata.get("perm_create")), "unlink": bool(metadata.get("perm_unlink")), "note": "Domain is shown as configured; runtime context and dynamic values are not evaluated."})
-        return {"rows": rows, "total": len(rows), "limited": len(rows) >= 1000}
+        total = len(rows)
+        return {"rows": rows[:1000], "total": total, "limited": total > 1000}
 
     def get_overview(self, snapshot):
         if not snapshot:

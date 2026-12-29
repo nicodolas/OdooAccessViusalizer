@@ -18,8 +18,8 @@ class AccessSnapshotScanner:
             "groups": self.env["res.groups"].sudo().search([]),
             "privileges": self.env["res.groups.privilege"].sudo().search([]),
             "models": self.env["ir.model"].sudo().search([]),
-            "access": self.env["ir.model.access"].sudo().search([]),
-            "rules": self.env["ir.rule"].sudo().search([]),
+            "access": self.env["ir.model.access"].sudo().with_context(active_test=False).search([]),
+            "rules": self.env["ir.rule"].sudo().with_context(active_test=False).search([]),
             "menus": self.env["ir.ui.menu"].sudo().search([]),
         }
         for model_name, records in (
