@@ -43,7 +43,7 @@
                     <div class="oav_sidebar_label">WORKSPACE</div>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'overview' ? 'is_active' : ''" data-tab="overview" t-on-click="setTab"><i class="fa fa-dashboard"/><span>Overview</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'graph' ? 'is_active' : ''" data-tab="graph" t-on-click="setTab"><i class="fa fa-share-alt"/><span>Access map</span></button>
-                    <button class="oav_nav_item" t-att-class="state.activeTab === 'matrix' ? 'is_active' : ''" data-tab="matrix" t-on-click="setTab"><i class="fa fa-table"/><span>Permission matrix</span></button>
+                    <button class="oav_nav_item" aria-label="Permission matrix" t-att-class="state.activeTab === 'matrix' ? 'is_active' : ''" data-tab="matrix" t-on-click="setTab"><i class="fa fa-table"/><span>Permission matrix</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'rules' ? 'is_active' : ''" data-tab="rules" t-on-click="setTab"><i class="fa fa-filter"/><span>Record rules</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'users' ? 'is_active' : ''" data-tab="users" t-on-click="setTab"><i class="fa fa-users"/><span>User inspector</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'findings' ? 'is_active' : ''" data-tab="findings" t-on-click="setTab"><i class="fa fa-shield"/><span>Findings</span><b><t t-esc="state.dashboard.latest.finding_count"/></b></button>
