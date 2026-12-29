@@ -148,7 +148,7 @@
                         <div t-if="!state.findings.length" class="oav_no_findings">No findings in this snapshot.</div>
                         <div t-else="" class="oav_findings oav_findings_preview">
                             <button t-foreach="state.findings" t-as="finding" t-key="finding.id" class="oav_finding" t-att-data-finding-id="finding.id" t-att-class="`oav_finding oav_finding_${finding.severity}`" t-on-click="focusFinding">
-                                <span class="oav_finding_severity"><t t-esc="finding.severity"/></span>
+                                <span class="oav_finding_severity"><t t-esc="finding.risk_level || finding.severity"/></span>
                                 <span class="oav_finding_body">
                                     <strong><t t-esc="finding.title"/></strong>
                                     <span><t t-esc="finding.description"/></span>
@@ -237,7 +237,7 @@
                     </div>
                     <div class="oav_findings oav_findings_full">
                         <button t-foreach="state.findings" t-as="finding" t-key="finding.id" class="oav_finding" t-att-data-finding-id="finding.id" t-att-class="`oav_finding oav_finding_${finding.severity}`" t-on-click="focusFinding">
-                            <span class="oav_finding_severity"><t t-esc="finding.severity"/></span>
+                            <span class="oav_finding_severity"><t t-esc="finding.risk_level || finding.severity"/></span>
                             <span class="oav_finding_body">
                                 <strong><t t-esc="finding.title"/></strong>
                                 <span><t t-esc="finding.description"/></span>

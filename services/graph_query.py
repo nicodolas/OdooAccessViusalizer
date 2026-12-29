@@ -203,6 +203,7 @@ class AccessGraphQuery:
                 "id": finding.id,
                 "type": finding.finding_type,
                 "severity": finding.severity,
+                "risk_level": finding.risk_level,
                 "certainty": finding.certainty,
                 "title": finding.title,
                 "description": finding.description,
