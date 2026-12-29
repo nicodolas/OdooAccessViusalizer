@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: odoo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo-dev-only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo}
     volumes:
       - oav-db:/var/lib/postgresql/data
 
@@ -17,7 +17,7 @@ services:
     environment:
       HOST: db
       USER: odoo
-      PASSWORD: ${POSTGRES_PASSWORD:-odoo-dev-only}
+      PASSWORD: ${POSTGRES_PASSWORD:-odoo}
     volumes:
       - oav-data:/var/lib/odoo
       - .:/mnt/extra-addons/odoo_access_visualizer

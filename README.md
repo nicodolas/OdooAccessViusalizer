@@ -46,7 +46,9 @@ Open `http://localhost:8069`, create a database, and install **Odoo Access
 Visualizer** from Apps. The addon is mounted from the working tree so Python,
 XML and OWL changes are available without rebuilding the image.
 Set `POSTGRES_PASSWORD` in the environment for anything beyond local
-development; the compose fallback is intentionally development-only.
+development. If an existing `oav-db` volume was created with another password,
+recreate that disposable development volume or migrate its PostgreSQL role
+before restarting with the new value.
 
 The module depends only on `base` and `web`.
 

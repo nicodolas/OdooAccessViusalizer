@@ -41,6 +41,8 @@ jobs:
       - name: Start PostgreSQL
         run: docker compose up -d db
       - name: Install module and run Odoo tests
+        env:
+          POSTGRES_PASSWORD: odoo
         run: >-
           docker compose run --rm odoo odoo
           -d oav_ci_test

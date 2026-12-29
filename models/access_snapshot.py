@@ -151,13 +151,13 @@ class AccessSnapshot(models.Model):
         values = []
         for key in after.keys() - before.keys():
             node = after[key]
-            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "added", "new_value": {"label": node.label, "technical_name": node.technical_name, "module": node.module, "metadata": node.metadata_json or {}}, "evidence": {"node_type": node.node_type, "actor": "unknown"}})
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "added", "new_value": {"label": node.label, "technical_name": node.technical_name, "module": node.module, "category": node.category, "metadata": node.metadata_json or {}}, "evidence": {"node_type": node.node_type, "actor": "unknown"}})
         for key in before.keys() - after.keys():
             node = before[key]
-            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "removed", "old_value": {"label": node.label, "technical_name": node.technical_name, "module": node.module, "metadata": node.metadata_json or {}}, "evidence": {"node_type": node.node_type, "actor": "unknown"}})
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "removed", "old_value": {"label": node.label, "technical_name": node.technical_name, "module": node.module, "category": node.category, "metadata": node.metadata_json or {}}, "evidence": {"node_type": node.node_type, "actor": "unknown"}})
         for key in before.keys() & after.keys():
-            old = {"label": before[key].label, "technical_name": before[key].technical_name, "module": before[key].module, "metadata": before[key].metadata_json or {}}
-            new = {"label": after[key].label, "technical_name": after[key].technical_name, "module": after[key].module, "metadata": after[key].metadata_json or {}}
+            old = {"label": before[key].label, "technical_name": before[key].technical_name, "module": before[key].module, "category": before[key].category, "metadata": before[key].metadata_json or {}}
+            new = {"label": after[key].label, "technical_name": after[key].technical_name, "module": after[key].module, "category": after[key].category, "metadata": after[key].metadata_json or {}}
             if old != new:
                 values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "scan_requested_by": self.requested_by.id, "source_model": after[key].source_model or "snapshot.node", "source_key": key, "change_type": "modified", "old_value": old, "new_value": new, "evidence": {"node_type": after[key].node_type, "actor": "unknown"}})
         Edge = self.env["oav.access.snapshot.edge"].sudo()
