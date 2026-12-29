@@ -13,16 +13,19 @@ into deterministic and heuristic warnings.
 The interactive map uses vendored Cytoscape.js 3.34.3 with a dependency-free
 SVG fallback when the graph asset is unavailable.
 
-### MVP scope
+### Current scope and limitations
 
 - Odoo 19.0 only.
 - Access limited to Settings administrators (`base.group_system`).
-- Read-only: the module never edits users, groups, ACLs, rules or menus.
+- Security configuration remains read-only; finding workflow metadata can be
+  updated by Settings administrators.
 - Background scan and manual rescan.
 - Latest successful snapshot remains visible while a new scan runs.
 - Five to ten successful snapshots are retained; the default is five.
-- Field-level security analysis, inline remediation, exports, compare and
-  real-time incremental scanning are not part of the MVP.
+- Permission Matrix, User Inspector, Record Rule Explorer, snapshot compare,
+  audit history, finding workflow and CSV findings export are included.
+- XLSX export, field-level security analysis, direct ACL/group/rule editing and
+  real-time incremental scanning are not included.
 
 ### Installation
 
@@ -62,6 +65,17 @@ failed states. A failed scan never replaces the latest successful snapshot.
 
 Every finding includes affected nodes and evidence. Use the standard Odoo
 security screens to remediate a finding.
+
+### Analysis guarantees
+
+- ACL results describe configured ACL evidence and additive CRUD flags.
+- Record-rule domains are displayed as configured; dynamic domains, company
+  context, ownership and runtime values are not evaluated by the static view.
+- Deterministic findings are structurally proven from snapshot data; heuristic
+  findings require administrator investigation and are never proof of a
+  vulnerability.
+- Effective runtime access must still be confirmed with Odoo's native access
+  checks in the relevant user/company/request context.
 
 Selecting a node opens an evidence path listing related ACLs, rules, groups,
 models and menus. CRUD capabilities are shown when they are available on the
