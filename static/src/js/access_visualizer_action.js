@@ -58,6 +58,7 @@ export class AccessVisualizerAction extends Component {
             if (previousSnapshotId && previousSnapshotId !== this.state.dashboard.latest?.id) {
                 this.state.matrix = { rows: [], total: 0 };
                 this.state.rules = { rows: [], total: 0 };
+                this.state.comparison = null;
                 if (["matrix", "rules", "users"].includes(this.state.activeTab) && this.state.dashboard.latest) {
                     await this.loadEvidenceTab(this.state.activeTab, this.state.dashboard.latest.id);
                 }
@@ -183,9 +184,11 @@ export class AccessVisualizerAction extends Component {
         const findingId = Number(event.currentTarget.dataset.findingId);
         const state = event.currentTarget.value;
         try {
-            await this.api.updateFindingWorkflow(findingId, state);
+            const current = this.state.findings.find((finding) => finding.id === findingId);
+            await this.api.updateFindingWorkflow(findingId, state, current?.workflow_note || "");
             const latest = this.state.dashboard?.latest;
-            if (latest) this.state.findings = await this.api.findings(latest.id, { limit: 500 });
+            if (latest && this.state.activeTab === "findings") this.state.findings = await this.api.findings(latest.id, { limit: 500 });
+            if (latest && this.state.activeTab === "overview") this.state.findings = await this.api.findings(latest.id, { limit: 5 });
         } catch (error) {
             this.state.error = error.message || _t("Unable to update finding.");
         }
