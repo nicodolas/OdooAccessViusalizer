@@ -338,5 +338,5 @@ class AccessSnapshot(models.Model):
         finding = self.env["oav.access.finding"].sudo().browse(finding_id).exists()
         if not finding:
             raise UserError(_("The requested finding no longer exists."))
-        finding.write({"workflow_state": state, "workflow_note": note or False, "workflow_updated_by": self.env.user.id, "workflow_updated_at": fields.Datetime.now()})
+        finding.with_context(oav_workflow_transition=True).write({"workflow_state": state, "workflow_note": note or False, "workflow_updated_by": self.env.user.id, "workflow_updated_at": fields.Datetime.now()})
         return {"id": finding.id, "workflow_state": finding.workflow_state, "workflow_note": finding.workflow_note or "", "updated_by": finding.workflow_updated_by.display_name, "updated_at": finding.workflow_updated_at}

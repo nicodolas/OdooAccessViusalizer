@@ -170,6 +170,17 @@ class AccessSnapshotScanner:
         findings.extend(implied_groups.analyze(sources["groups"], self.normalizer))
         findings.extend(acl.analyze(sources["access"], sources["groups"], self.normalizer))
         findings.extend(record_rules.analyze(sources["rules"], self.normalizer))
+        previous = self.env["oav.access.snapshot"].search(
+            [("state", "=", "completed"), ("id", "!=", self.snapshot.id)],
+            order="completed_at desc, id desc", limit=1,
+        )
+        if previous:
+            old_findings = {finding.fingerprint: finding for finding in previous.finding_ids if finding.fingerprint}
+            for finding in findings:
+                old = old_findings.get(finding.get("fingerprint"))
+                if old:
+                    finding["workflow_state"] = old.workflow_state
+                    finding["workflow_note"] = old.workflow_note or False
 
         Node = self.env["oav.access.snapshot.node"].sudo()
         Edge = self.env["oav.access.snapshot.edge"].sudo()

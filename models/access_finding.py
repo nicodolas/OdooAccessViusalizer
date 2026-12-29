@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 
 
 class AccessFinding(models.Model):
@@ -64,4 +65,10 @@ class AccessFinding(models.Model):
                 "warning": "high" if finding.certainty == "deterministic" else "medium",
                 "info": "low",
             }.get(finding.severity, "medium")
+
+    def write(self, vals):
+        workflow_fields = {"workflow_state", "workflow_note", "workflow_updated_by", "workflow_updated_at"}
+        if workflow_fields.intersection(vals) and not self.env.context.get("oav_workflow_transition"):
+            raise AccessError("Finding workflow changes must use the audited transition method.")
+        return super().write(vals)
 
