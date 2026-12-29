@@ -18,6 +18,7 @@ inside a web request.
         "views/access_snapshot_views.xml",
         "views/menu.xml",
     ],
+    "demo": ["demo/demo.xml"],
     "assets": {
         "web.assets_backend": [
             "odoo_access_visualizer/static/lib/cytoscape.min.js",

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="demo_snapshot" model="oav.access.snapshot">
+        <field name="name">Demo security baseline</field>
+        <field name="state">completed</field>
+        <field name="requested_by" ref="base.user_admin"/>
+        <field name="requested_at">2025-01-15 10:00:00</field>
+        <field name="completed_at">2025-01-15 10:01:12</field>
+        <field name="scan_duration_seconds">72</field>
+        <field name="node_count">0</field>
+        <field name="edge_count">0</field>
+        <field name="finding_count">1</field>
+    </record>
+    <record id="demo_finding" model="oav.access.finding">
+        <field name="snapshot_id" ref="demo_snapshot"/>
+        <field name="finding_type">rule_potential_conflict</field>
+        <field name="severity">warning</field>
+        <field name="certainty">heuristic</field>
+        <field name="title">Demo: review a global/group rule interaction</field>
+        <field name="description">This demo finding illustrates how a potential record-rule interaction is presented with explicit heuristic certainty.</field>
+        <field name="recommendation">Review the evaluated domain for representative users and companies.</field>
+        <field name="model_name">res.partner</field>
+        <field name="evidence_json">{"demo": true, "note": "Replace with a real scan before production decisions."}</field>
+    </record>
+</odoo>
