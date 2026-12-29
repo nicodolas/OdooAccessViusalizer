@@ -272,12 +272,24 @@ class AccessGraphQuery:
         for edge in edges:
             by_source.setdefault(edge.source_key, []).append(edge)
         groups = {node.node_key: node for node in Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
+        implied = {}
+        for edge in edges:
+            if edge.edge_type == "implied":
+                implied.setdefault(edge.source_key, set()).add(edge.target_key)
         rows = []
         for user in users:
             if filters.get("search") and filters["search"].lower() not in f"{user.label} {user.technical_name or ''}".lower():
                 continue
             memberships = [edge.target_key for edge in by_source.get(user.node_key, []) if edge.edge_type == "membership"]
-            group_nodes = [groups[key] for key in memberships if key in groups]
+            all_groups = set(memberships)
+            pending = list(memberships)
+            while pending:
+                group_key = pending.pop()
+                for implied_key in implied.get(group_key, set()):
+                    if implied_key not in all_groups:
+                        all_groups.add(implied_key)
+                        pending.append(implied_key)
+            group_nodes = [groups[key] for key in all_groups if key in groups]
             rows.append({"id": user.id, "user": user.label, "login": user.technical_name or "", "active": bool((user.metadata_json or {}).get("active", True)), "groups": [{"id": group.id, "name": group.label} for group in group_nodes], "group_count": len(group_nodes), "note": "Membership evidence from snapshot; ACL and record rules still depend on model and runtime context."})
         return {"rows": rows, "total": len(rows), "limited": len(users) >= 500}
 
