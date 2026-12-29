@@ -1,14 +1,14 @@
 .oav_root {
-    --oav-ink: #17202a;
-    --oav-ink-soft: #40505c;
-    --oav-paper: #f4f0e7;
-    --oav-card: #fffdf8;
-    --oav-line: #d8d1c4;
-    --oav-accent: #d7f43a;
-    --oav-accent-dark: #8fa800;
-    --oav-warn: #e58d35;
-    --oav-danger: #b8473e;
-    --oav-muted: #7f817c;
+    --oav-ink: #0f172a;
+    --oav-ink-soft: #334155;
+    --oav-paper: #f8fafc;
+    --oav-card: #ffffff;
+    --oav-line: #cbd5e1;
+    --oav-accent: #2563eb;
+    --oav-accent-dark: #1d4ed8;
+    --oav-warn: #d97706;
+    --oav-danger: #dc2626;
+    --oav-muted: #475569;
     min-height: calc(100vh - 46px);
     padding: 28px 32px 64px;
     background:
@@ -16,6 +16,24 @@
         var(--oav-paper);
     color: var(--oav-ink);
     font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+
+    .oav_workspace { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: calc(100vh - 110px); margin: -28px -32px -64px; }
+    .oav_sidebar { display: flex; flex-direction: column; gap: 4px; padding: 18px 12px; background: #1e3a5f; color: #fff; }
+    .oav_sidebar_brand { display: flex; align-items: center; gap: 10px; padding: 8px 10px 22px; border-bottom: 1px solid rgba(255,255,255,.15); }
+    .oav_sidebar_brand strong, .oav_sidebar_brand small, .oav_sidebar_footer strong, .oav_sidebar_footer small { display: block; }
+    .oav_sidebar_brand small, .oav_sidebar_footer small { color: #bfdbfe; font-size: .7rem; }
+    .oav_sidebar_mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #2563eb; font-weight: 800; }
+    .oav_sidebar_label { margin: 20px 10px 6px; color: #93c5fd; font-size: .63rem; font-weight: 700; letter-spacing: .12em; }
+    .oav_nav_item { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: #dbeafe; text-align: left; cursor: pointer; }
+    .oav_nav_item i { width: 18px; text-align: center; opacity: .85; }
+    .oav_nav_item:hover, .oav_nav_item.is_active { background: rgba(255,255,255,.14); color: #fff; }
+    .oav_nav_item.is_active { box-shadow: inset 3px 0 #60a5fa; }
+    .oav_nav_item b { margin-left: auto; min-width: 22px; padding: 2px 6px; border-radius: 10px; background: #dc2626; color: #fff; font-size: .65rem; text-align: center; }
+    .oav_nav_item_muted { color: #93a9c5; cursor: not-allowed; }
+    .oav_nav_item em { margin-left: auto; font-size: .6rem; font-style: normal; }
+    .oav_sidebar_footer { display: flex; gap: 8px; align-items: center; margin-top: auto; padding: 12px 8px 4px; border-top: 1px solid rgba(255,255,255,.15); font-size: .72rem; }
+    .oav_admin_dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .oav_main { min-width: 0; padding-left: 28px; padding-right: 28px; }
 
     h1, h2, h3, p { margin: 0; }
     button { font: inherit; }
@@ -152,6 +170,9 @@
     .compact_bar { align-items: center; }
 
     @media (max-width: 1100px) {
+        .oav_workspace { grid-template-columns: 72px minmax(0, 1fr); }
+        .oav_sidebar_brand span:not(.oav_sidebar_mark), .oav_sidebar_label, .oav_nav_item span, .oav_nav_item b, .oav_nav_item em, .oav_sidebar_footer span:not(.oav_admin_dot) { display: none; }
+        .oav_nav_item { justify-content: center; }
         padding: 22px 18px 48px;
         .oav_kpis { grid-template-columns: repeat(2, 1fr); }
         .oav_start_grid { grid-template-columns: 1fr; }
@@ -160,6 +181,11 @@
         .oav_explorer_controls { grid-template-columns: 1fr 1fr; min-width: 0; margin-top: 18px; }
     }
     @media (max-width: 640px) {
+        .oav_workspace { display: block; }
+        .oav_sidebar { flex-direction: row; overflow-x: auto; padding: 8px; }
+        .oav_sidebar_brand, .oav_sidebar_label, .oav_sidebar_footer { display: none; }
+        .oav_nav_item { flex: 0 0 42px; }
+        .oav_main { padding-left: 12px; padding-right: 12px; }
         .oav_header { display: block; }
         .oav_header_actions { justify-content: space-between; margin-top: 20px; }
         .oav_kpis { grid-template-columns: 1fr; }

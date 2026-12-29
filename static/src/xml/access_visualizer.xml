@@ -37,7 +37,20 @@
                 </div>
             </div>
 
-            <main t-if="!state.loading and state.dashboard?.latest" class="oav_main">
+            <div t-if="!state.loading and state.dashboard?.latest" class="oav_workspace">
+                <aside class="oav_sidebar" aria-label="Security auditor navigation">
+                    <div class="oav_sidebar_brand"><span class="oav_sidebar_mark">O</span><span><strong>Security</strong><small>Auditor</small></span></div>
+                    <div class="oav_sidebar_label">WORKSPACE</div>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'overview' ? 'is_active' : ''" data-tab="overview" t-on-click="setTab"><i class="fa fa-dashboard"/><span>Overview</span></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'graph' ? 'is_active' : ''" data-tab="graph" t-on-click="setTab"><i class="fa fa-share-alt"/><span>Access map</span></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'findings' ? 'is_active' : ''" data-tab="findings" t-on-click="setTab"><i class="fa fa-shield"/><span>Findings</span><b><t t-esc="state.dashboard.latest.finding_count"/></b></button>
+                    <div class="oav_sidebar_label">OPERATIONS</div>
+                    <button class="oav_nav_item" t-on-click="openSnapshotHistory"><i class="fa fa-history"/><span>Scan history</span></button>
+                    <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-columns"/><span>Compare</span><em>soon</em></button>
+                    <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-file-text-o"/><span>Reports</span><em>soon</em></button>
+                    <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
+                </aside>
+                <main class="oav_main">
                 <section class="oav_status_line">
                     <div class="oav_status_dot" t-att-class="state.dashboard.active ? 'is_running' : 'is_ready'"/>
                     <span t-if="state.dashboard.active">A new scan is running in the background.</span>
@@ -230,7 +243,8 @@
                         </button>
                     </div>
                 </section>
-            </main>
+                </main>
+            </div>
         </div>
     </t>
 </templates>
