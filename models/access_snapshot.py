@@ -116,6 +116,7 @@ class AccessSnapshot(models.Model):
                     "error_message": False,
                 }
             )
+            snapshot._record_audit_events()
             snapshot._apply_retention()
             self.env.cr.commit()
         except Exception as exc:
@@ -132,6 +133,32 @@ class AccessSnapshot(models.Model):
             )
             self.env.cr.commit()
         return True
+
+    def _record_audit_events(self):
+        self.ensure_one()
+        previous = self.search(
+            [("state", "=", "completed"), ("id", "!=", self.id)],
+            order="completed_at desc, id desc", limit=1,
+        )
+        if not previous:
+            return
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        before = {node.node_key: node for node in Node.search([("snapshot_id", "=", previous.id)])}
+        after = {node.node_key: node for node in Node.search([("snapshot_id", "=", self.id)])}
+        values = []
+        for key in after.keys() - before.keys():
+            node = after[key]
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "added", "new_value": node.metadata_json or {}, "evidence": {"node_type": node.node_type, "label": node.label}})
+        for key in before.keys() - after.keys():
+            node = before[key]
+            values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": node.source_model or "snapshot.node", "source_key": key, "change_type": "removed", "old_value": node.metadata_json or {}, "evidence": {"node_type": node.node_type, "label": node.label}})
+        for key in before.keys() & after.keys():
+            old = before[key].metadata_json or {}
+            new = after[key].metadata_json or {}
+            if old != new:
+                values.append({"snapshot_id": self.id, "previous_snapshot_id": previous.id, "changed_by": self.requested_by.id, "source_model": after[key].source_model or "snapshot.node", "source_key": key, "change_type": "modified", "old_value": old, "new_value": new, "evidence": {"node_type": after[key].node_type, "label": after[key].label}})
+        if values:
+            self.env["oav.access.audit.event"].sudo().create(values)
 
     @api.model
     def _claim_next_scan(self):
@@ -271,3 +298,9 @@ class AccessSnapshot(models.Model):
         if len(snapshots) < 2:
             raise UserError(_("At least two completed snapshots are required for comparison."))
         return AccessGraphQuery(self.env).compare_snapshots(snapshots[1], snapshots[0])
+
+    @api.model
+    def get_audit_history(self, limit=500):
+        self._check_visualizer_access()
+        events = self.env["oav.access.audit.event"].sudo().search([], order="changed_at desc, id desc", limit=min(int(limit), 1000))
+        return [{"id": event.id, "changed_at": event.changed_at, "changed_by": event.changed_by.display_name, "source_model": event.source_model, "source_key": event.source_key, "change_type": event.change_type, "old_value": event.old_value or {}, "new_value": event.new_value or {}, "evidence": event.evidence or {}} for event in events]

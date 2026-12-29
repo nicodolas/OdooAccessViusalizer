@@ -25,6 +25,7 @@ export class AccessVisualizerAction extends Component {
             rules: { rows: [], total: 0 },
             users: { rows: [], total: 0 },
             comparison: null,
+            audit: [],
             selectedNode: null,
             activeTab: "overview",
             filters: {
@@ -140,6 +141,15 @@ export class AccessVisualizerAction extends Component {
             this.state.activeTab = "compare";
         } catch (error) {
             this.state.error = error.message || _t("Unable to compare snapshots.");
+        }
+    }
+
+    async openAuditHistory() {
+        try {
+            this.state.audit = await this.api.auditHistory();
+            this.state.activeTab = "audit";
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to load audit history.");
         }
     }
 

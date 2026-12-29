@@ -43,5 +43,9 @@ export class AccessVisualizerApi {
     compareLatestSnapshots() {
         return this.orm.call(this.model, "compare_latest_snapshots", []);
     }
+
+    auditHistory(limit = 500) {
+        return this.orm.call(this.model, "get_audit_history", [limit]);
+    }
 }
 

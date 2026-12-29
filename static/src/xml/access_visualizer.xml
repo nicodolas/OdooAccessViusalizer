@@ -50,6 +50,7 @@
                     <div class="oav_sidebar_label">OPERATIONS</div>
                     <button class="oav_nav_item" t-on-click="openSnapshotHistory"><i class="fa fa-history"/><span>Scan history</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'compare' ? 'is_active' : ''" t-on-click="compareLatestSnapshot" aria-label="Compare snapshots"><i class="fa fa-columns"/><span>Compare latest</span></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'audit' ? 'is_active' : ''" t-on-click="openAuditHistory" aria-label="Audit history"><i class="fa fa-history"/><span>Audit history</span></button>
                     <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-file-text-o"/><span>Reports</span><em>soon</em></button>
                     <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
                 </aside>
@@ -269,6 +270,10 @@
                     <div t-if="state.comparison" class="oav_kpis"><article class="oav_kpi"><span class="oav_kpi_label">Added</span><strong><t t-esc="state.comparison.counts.added"/></strong></article><article class="oav_kpi"><span class="oav_kpi_label">Removed</span><strong><t t-esc="state.comparison.counts.removed"/></strong></article><article class="oav_kpi"><span class="oav_kpi_label">Changed</span><strong><t t-esc="state.comparison.counts.changed"/></strong></article></div>
                     <div t-if="state.comparison?.limited" class="oav_budget_notice">Comparison display is capped at 1,000 rows per category.</div>
                     <div t-if="state.comparison" class="oav_matrix_panel"><div class="oav_panel_header"><h2>Modified security objects</h2><span class="oav_map_hint"><t t-esc="state.comparison.left.name"/> → <t t-esc="state.comparison.right.name"/></span></div><div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>Key</th><th>Before</th><th>After</th></tr></thead><tbody><tr t-foreach="state.comparison.changed" t-as="item" t-key="item.key"><td><code><t t-esc="item.key"/></code></td><td><pre><t t-esc="formatJson(item.before)"/></pre></td><td><pre><t t-esc="formatJson(item.after)"/></pre></td></tr></tbody></table></div></div>
+                </section>
+                <section t-if="state.activeTab === 'audit'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">CHANGE LOG</div><h2>Audit history</h2><p>Changes inferred by comparing completed security snapshots.</p></div></div>
+                    <div class="oav_matrix_panel"><div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>When</th><th>Actor</th><th>Type</th><th>Source</th><th>Evidence</th></tr></thead><tbody><tr t-foreach="state.audit" t-as="event" t-key="event.id"><td><t t-esc="event.changed_at"/></td><td><t t-esc="event.changed_by"/></td><td><span t-att-class="`oav_audit_${event.change_type}`"><t t-esc="event.change_type"/></span></td><td><code><t t-esc="event.source_model"/>:<t t-esc="event.source_key"/></code></td><td><pre><t t-esc="formatJson(event.change_type === 'removed' ? event.old_value : event.new_value)"/></pre></td></tr></tbody></table></div></div>
                 </section>
                 </main>
             </div>
