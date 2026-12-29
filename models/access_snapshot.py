@@ -3,6 +3,8 @@ import time
 import base64
 import csv
 import io
+import zipfile
+from xml.sax.saxutils import escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -329,6 +331,42 @@ class AccessSnapshot(models.Model):
             writer.writerow([finding.id, finding.risk_level, finding.severity, finding.certainty, finding.workflow_state, finding.finding_type, finding.title, finding.model_name or "", finding.description, finding.recommendation or ""])
         payload = base64.b64encode(stream.getvalue().encode("utf-8-sig")).decode("ascii")
         return {"filename": f"access-findings-{snapshot.id}.csv", "content": payload, "mime": "text/csv;charset=utf-8"}
+
+    @api.model
+    def export_findings_xlsx(self, snapshot_id):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be exported."))
+        findings = self.env["oav.access.finding"].sudo().search([("snapshot_id", "=", snapshot.id)], order="severity desc, id")
+        rows = [["ID", "Risk", "Severity", "Certainty", "Workflow", "Type", "Title", "Model", "Description", "Recommendation"]]
+        rows += [[finding.id, finding.risk_level, finding.severity, finding.certainty, finding.workflow_state, finding.finding_type, finding.title, finding.model_name or "", finding.description, finding.recommendation or ""] for finding in findings]
+        cells = []
+        for row_index, row in enumerate(rows, 1):
+            cell_xml = []
+            for col_index, value in enumerate(row):
+                col = ""
+                n = col_index
+                while True:
+                    col = chr(65 + n % 26) + col
+                    n = n // 26 - 1
+                    if n < 0:
+                        break
+                value = escape(str(value if value is not None else ""))
+                cell_xml.append(f'<c r="{col}{row_index}" t="inlineStr"><is><t>{value}</t></is></c>')
+            cells.append(f'<row r="{row_index}">{"".join(cell_xml)}</row>')
+        files = {
+            "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+            "_rels/.rels": '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+            "xl/_rels/workbook.xml.rels": '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+            "xl/workbook.xml": '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Findings" sheetId="1" r:id="rId1"/></sheets></workbook>',
+            "xl/worksheets/sheet1.xml": f'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{"".join(cells)}</sheetData></worksheet>',
+        }
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, content in files.items():
+                archive.writestr(name, content)
+        return {"filename": f"access-findings-{snapshot.id}.xlsx", "content": base64.b64encode(output.getvalue()).decode("ascii"), "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 
     @api.model
     def update_finding_workflow(self, finding_id, state, note=""):
