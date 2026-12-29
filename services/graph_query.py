@@ -278,6 +278,20 @@ class AccessGraphQuery:
             rows.append({"id": user.id, "user": user.label, "login": user.technical_name or "", "active": bool((user.metadata_json or {}).get("active", True)), "groups": [{"id": group.id, "name": group.label} for group in group_nodes], "group_count": len(group_nodes), "note": "Membership evidence from snapshot; ACL and record rules still depend on model and runtime context."})
         return {"rows": rows, "total": len(rows), "limited": len(users) >= 500}
 
+    def compare_snapshots(self, left, right):
+        """Compare normalized snapshot nodes using stable source keys."""
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        def index(snapshot):
+            return {node.node_key: {"type": node.node_type, "label": node.label, "technical_name": node.technical_name or "", "module": node.module or "", "metadata": node.metadata_json or {}} for node in Node.search([("snapshot_id", "=", snapshot.id)])}
+        before, after = index(left), index(right)
+        added = [{"key": key, **value} for key, value in after.items() if key not in before]
+        removed = [{"key": key, **value} for key, value in before.items() if key not in after]
+        changed = []
+        for key in before.keys() & after.keys():
+            if before[key] != after[key]:
+                changed.append({"key": key, "before": before[key], "after": after[key]})
+        return {"left": {"id": left.id, "name": left.name}, "right": {"id": right.id, "name": right.name}, "added": added[:1000], "removed": removed[:1000], "changed": changed[:1000], "counts": {"added": len(added), "removed": len(removed), "changed": len(changed)}, "limited": any(len(items) > 1000 for items in (added, removed, changed))}
+
     def get_overview(self, snapshot):
         if not snapshot:
             return {

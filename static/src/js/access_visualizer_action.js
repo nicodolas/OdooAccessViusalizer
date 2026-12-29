@@ -24,6 +24,7 @@ export class AccessVisualizerAction extends Component {
             matrix: { rows: [], total: 0 },
             rules: { rows: [], total: 0 },
             users: { rows: [], total: 0 },
+            comparison: null,
             selectedNode: null,
             activeTab: "overview",
             filters: {
@@ -130,6 +131,16 @@ export class AccessVisualizerAction extends Component {
 
     async openSnapshotHistory() {
         await this.action.doAction("odoo_access_visualizer.action_oav_snapshot");
+    }
+
+    async compareLatestSnapshot() {
+        try {
+            const result = await this.api.compareLatestSnapshots();
+            this.state.comparison = result;
+            this.state.activeTab = "compare";
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to compare snapshots.");
+        }
     }
 
     chooseLayer(event) {

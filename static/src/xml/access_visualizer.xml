@@ -49,7 +49,7 @@
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'findings' ? 'is_active' : ''" data-tab="findings" t-on-click="setTab"><i class="fa fa-shield"/><span>Findings</span><b><t t-esc="state.dashboard.latest.finding_count"/></b></button>
                     <div class="oav_sidebar_label">OPERATIONS</div>
                     <button class="oav_nav_item" t-on-click="openSnapshotHistory"><i class="fa fa-history"/><span>Scan history</span></button>
-                    <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-columns"/><span>Compare</span><em>soon</em></button>
+                    <button class="oav_nav_item" t-att-class="state.activeTab === 'compare' ? 'is_active' : ''" t-on-click="compareLatestSnapshot" aria-label="Compare snapshots"><i class="fa fa-columns"/><span>Compare latest</span></button>
                     <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-file-text-o"/><span>Reports</span><em>soon</em></button>
                     <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
                 </aside>
@@ -263,6 +263,12 @@
                     <div class="oav_matrix_panel"><div class="oav_panel_header"><h2><t t-esc="state.users.total"/> users</h2><span class="oav_map_hint">Context-dependent access is explicitly not inferred</span></div><div t-if="state.users.limited" class="oav_budget_notice">Showing first 500 users. Use the global search to narrow the evidence set.</div>
                         <div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>User</th><th>Login</th><th>Status</th><th>Assigned groups</th><th>Evidence note</th></tr></thead><tbody><tr t-foreach="state.users.rows" t-as="row" t-key="row.id"><td><strong><t t-esc="row.user"/></strong></td><td><code><t t-esc="row.login"/></code></td><td><span t-att-class="row.active ? 'oav_state_active' : 'oav_state_inactive'"><t t-esc="row.active ? 'Active' : 'Inactive'"/></span></td><td><span t-foreach="row.groups" t-as="group" t-key="group.id" class="oav_mode_chip"><t t-esc="group.name"/></span><span t-if="!row.groups.length" class="oav_map_hint">No assigned group</span></td><td><small><t t-esc="row.note"/></small></td></tr></tbody></table></div>
                     </div>
+                </section>
+                <section t-if="state.activeTab === 'compare'" class="oav_matrix_view">
+                    <div class="oav_explorer_bar compact_bar"><div><div class="oav_kicker">CHANGE ANALYSIS</div><h2>Snapshot comparison</h2><p>Stable node keys classify added, removed and modified security objects.</p></div></div>
+                    <div t-if="state.comparison" class="oav_kpis"><article class="oav_kpi"><span class="oav_kpi_label">Added</span><strong><t t-esc="state.comparison.counts.added"/></strong></article><article class="oav_kpi"><span class="oav_kpi_label">Removed</span><strong><t t-esc="state.comparison.counts.removed"/></strong></article><article class="oav_kpi"><span class="oav_kpi_label">Changed</span><strong><t t-esc="state.comparison.counts.changed"/></strong></article></div>
+                    <div t-if="state.comparison?.limited" class="oav_budget_notice">Comparison display is capped at 1,000 rows per category.</div>
+                    <div t-if="state.comparison" class="oav_matrix_panel"><div class="oav_panel_header"><h2>Modified security objects</h2><span class="oav_map_hint"><t t-esc="state.comparison.left.name"/> → <t t-esc="state.comparison.right.name"/></span></div><div class="table-responsive"><table class="table oav_matrix_table"><thead><tr><th>Key</th><th>Before</th><th>After</th></tr></thead><tbody><tr t-foreach="state.comparison.changed" t-as="item" t-key="item.key"><td><code><t t-esc="item.key"/></code></td><td><pre><t t-esc="formatJson(item.before)"/></pre></td><td><pre><t t-esc="formatJson(item.after)"/></pre></td></tr></tbody></table></div></div>
                 </section>
                 </main>
             </div>

@@ -35,5 +35,13 @@ export class AccessVisualizerApi {
     userInspector(snapshotId, filters = {}) {
         return this.orm.call(this.model, "get_user_inspector", [snapshotId, filters]);
     }
+
+    compareSnapshots(leftId, rightId) {
+        return this.orm.call(this.model, "compare_snapshots", [leftId, rightId]);
+    }
+
+    compareLatestSnapshots() {
+        return this.orm.call(this.model, "compare_latest_snapshots", []);
+    }
 }
 

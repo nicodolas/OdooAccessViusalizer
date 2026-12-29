@@ -254,3 +254,20 @@ class AccessSnapshot(models.Model):
         if not snapshot or snapshot.state != "completed":
             raise UserError(_("Only a completed snapshot can be inspected."))
         return AccessGraphQuery(self.env).get_user_inspector(snapshot, filters or {})
+
+    @api.model
+    def compare_snapshots(self, left_id, right_id):
+        self._check_visualizer_access()
+        left = self.browse(left_id).exists()
+        right = self.browse(right_id).exists()
+        if not left or not right or left.state != "completed" or right.state != "completed":
+            raise UserError(_("Only completed snapshots can be compared."))
+        return AccessGraphQuery(self.env).compare_snapshots(left, right)
+
+    @api.model
+    def compare_latest_snapshots(self):
+        self._check_visualizer_access()
+        snapshots = self.search([("state", "=", "completed")], order="completed_at desc, id desc", limit=2)
+        if len(snapshots) < 2:
+            raise UserError(_("At least two completed snapshots are required for comparison."))
+        return AccessGraphQuery(self.env).compare_snapshots(snapshots[1], snapshots[0])
