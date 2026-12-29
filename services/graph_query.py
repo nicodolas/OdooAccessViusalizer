@@ -296,6 +296,7 @@ class AccessGraphQuery:
     def compare_snapshots(self, left, right):
         """Compare normalized snapshot nodes using stable source keys."""
         Node = self.env["oav.access.snapshot.node"].sudo()
+        Edge = self.env["oav.access.snapshot.edge"].sudo()
         def index(snapshot):
             return {node.node_key: {"type": node.node_type, "label": node.label, "technical_name": node.technical_name or "", "module": node.module or "", "metadata": node.metadata_json or {}} for node in Node.search([("snapshot_id", "=", snapshot.id)])}
         before, after = index(left), index(right)
@@ -305,7 +306,12 @@ class AccessGraphQuery:
         for key in before.keys() & after.keys():
             if before[key] != after[key]:
                 changed.append({"key": key, "before": before[key], "after": after[key]})
-        return {"left": {"id": left.id, "name": left.name}, "right": {"id": right.id, "name": right.name}, "added": added[:1000], "removed": removed[:1000], "changed": changed[:1000], "counts": {"added": len(added), "removed": len(removed), "changed": len(changed)}, "limited": any(len(items) > 1000 for items in (added, removed, changed))}
+        def edge_index(snapshot):
+            return {(edge.source_key, edge.target_key, edge.edge_type): edge for edge in Edge.search([("snapshot_id", "=", snapshot.id)])}
+        old_edges, new_edges = edge_index(left), edge_index(right)
+        added_edges = [{"source": key[0], "target": key[1], "type": key[2]} for key in new_edges.keys() - old_edges.keys()]
+        removed_edges = [{"source": key[0], "target": key[1], "type": key[2]} for key in old_edges.keys() - new_edges.keys()]
+        return {"left": {"id": left.id, "name": left.name}, "right": {"id": right.id, "name": right.name}, "added": added[:1000], "removed": removed[:1000], "changed": changed[:1000], "added_edges": added_edges[:1000], "removed_edges": removed_edges[:1000], "counts": {"added": len(added), "removed": len(removed), "changed": len(changed), "added_edges": len(added_edges), "removed_edges": len(removed_edges)}, "limited": any(len(items) > 1000 for items in (added, removed, changed, added_edges, removed_edges))}
 
     def get_overview(self, snapshot):
         if not snapshot:

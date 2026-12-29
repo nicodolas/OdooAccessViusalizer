@@ -45,6 +45,8 @@ docker compose up --build
 Open `http://localhost:8069`, create a database, and install **Odoo Access
 Visualizer** from Apps. The addon is mounted from the working tree so Python,
 XML and OWL changes are available without rebuilding the image.
+Set `POSTGRES_PASSWORD` in the environment for anything beyond local
+development; the compose fallback is intentionally development-only.
 
 The module depends only on `base` and `web`.
 
