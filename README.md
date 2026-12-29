@@ -109,6 +109,12 @@ states.
 Do not commit local database credentials, database dumps, private configuration
 or workspace-specific files to the public module repository.
 
+Architecture and persistence details are documented in
+[`docs/architecture.md`](docs/architecture.md) and
+[`docs/database-design.md`](docs/database-design.md). Screenshots should be
+captured from the Docker development stack after installing the addon; no
+database dump or credential belongs in the repository.
+
 ## Tiếng Việt
 
 Odoo Access Visualizer là module quản trị chỉ-đọc dành cho Odoo 19, giúp trực
