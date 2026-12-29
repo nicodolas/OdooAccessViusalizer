@@ -11,6 +11,7 @@ export class AccessVisualizerAction extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.action = useService("action");
         this.notification = useService("notification");
         this.api = new AccessVisualizerApi(this.orm);
         this.graphRef = useRef("graph");
@@ -96,6 +97,10 @@ export class AccessVisualizerAction extends Component {
                 .then((findings) => { this.state.findings = findings; })
                 .catch((error) => { this.state.error = error.message; });
         }
+    }
+
+    async openSnapshotHistory() {
+        await this.action.doAction("odoo_access_visualizer.action_oav_snapshot");
     }
 
     chooseLayer(event) {
