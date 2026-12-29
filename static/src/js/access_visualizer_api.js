@@ -47,5 +47,9 @@ export class AccessVisualizerApi {
     auditHistory(limit = 500) {
         return this.orm.call(this.model, "get_audit_history", [limit]);
     }
+
+    exportFindingsCsv(snapshotId) {
+        return this.orm.call(this.model, "export_findings_csv", [snapshotId]);
+    }
 }
 

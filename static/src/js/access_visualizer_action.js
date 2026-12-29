@@ -153,6 +153,20 @@ export class AccessVisualizerAction extends Component {
         }
     }
 
+    async exportFindingsCsv() {
+        const snapshot = this.state.dashboard?.latest;
+        if (!snapshot) return;
+        try {
+            const file = await this.api.exportFindingsCsv(snapshot.id);
+            const link = document.createElement("a");
+            link.href = `data:${file.mime};base64,${file.content}`;
+            link.download = file.filename;
+            link.click();
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to export findings.");
+        }
+    }
+
     chooseLayer(event) {
         const nodeType = event.target.value;
         this.state.filters.node_types = nodeType ? [nodeType] : [];

@@ -51,7 +51,7 @@
                     <button class="oav_nav_item" t-on-click="openSnapshotHistory"><i class="fa fa-history"/><span>Scan history</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'compare' ? 'is_active' : ''" t-on-click="compareLatestSnapshot" aria-label="Compare snapshots"><i class="fa fa-columns"/><span>Compare latest</span></button>
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'audit' ? 'is_active' : ''" t-on-click="openAuditHistory" aria-label="Audit history"><i class="fa fa-history"/><span>Audit history</span></button>
-                    <button class="oav_nav_item oav_nav_item_muted" disabled="disabled"><i class="fa fa-file-text-o"/><span>Reports</span><em>soon</em></button>
+                    <button class="oav_nav_item" t-on-click="exportFindingsCsv" aria-label="Export findings CSV"><i class="fa fa-file-text-o"/><span>Export findings CSV</span></button>
                     <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
                 </aside>
                 <main class="oav_main">

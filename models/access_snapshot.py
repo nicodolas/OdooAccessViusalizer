@@ -1,5 +1,8 @@
 import logging
 import time
+import base64
+import csv
+import io
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -304,3 +307,18 @@ class AccessSnapshot(models.Model):
         self._check_visualizer_access()
         events = self.env["oav.access.audit.event"].sudo().search([], order="changed_at desc, id desc", limit=min(int(limit), 1000))
         return [{"id": event.id, "changed_at": event.changed_at, "changed_by": event.changed_by.display_name, "source_model": event.source_model, "source_key": event.source_key, "change_type": event.change_type, "old_value": event.old_value or {}, "new_value": event.new_value or {}, "evidence": event.evidence or {}} for event in events]
+
+    @api.model
+    def export_findings_csv(self, snapshot_id):
+        self._check_visualizer_access()
+        snapshot = self.browse(snapshot_id).exists()
+        if not snapshot or snapshot.state != "completed":
+            raise UserError(_("Only a completed snapshot can be exported."))
+        findings = self.env["oav.access.finding"].sudo().search([("snapshot_id", "=", snapshot.id)], order="severity desc, id")
+        stream = io.StringIO(newline="")
+        writer = csv.writer(stream)
+        writer.writerow(["ID", "Severity", "Certainty", "Type", "Title", "Model", "Description", "Recommendation"])
+        for finding in findings:
+            writer.writerow([finding.id, finding.severity, finding.certainty, finding.finding_type, finding.title, finding.model_name or "", finding.description, finding.recommendation or ""])
+        payload = base64.b64encode(stream.getvalue().encode("utf-8-sig")).decode("ascii")
+        return {"filename": f"access-findings-{snapshot.id}.csv", "content": payload, "mime": "text/csv;charset=utf-8"}
