@@ -133,6 +133,7 @@ class AccessSnapshotScanner:
                 metadata={
                     "active": rule.active,
                     "global": not bool(rule.groups),
+                    "model_id": rule.model_id.id if rule.model_id else False,
                     "domain_force": rule.domain_force or "[]",
                     "perm_read": rule.perm_read,
                     "perm_write": rule.perm_write,

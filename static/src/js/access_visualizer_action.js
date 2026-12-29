@@ -56,6 +56,9 @@ export class AccessVisualizerAction extends Component {
             if (previousSnapshotId && previousSnapshotId !== this.state.dashboard.latest?.id) {
                 this.state.matrix = { rows: [], total: 0 };
                 this.state.rules = { rows: [], total: 0 };
+                if (["matrix", "rules", "users"].includes(this.state.activeTab) && this.state.dashboard.latest) {
+                    await this.loadEvidenceTab(this.state.activeTab, this.state.dashboard.latest.id);
+                }
             }
             this.state.graph = this.state.dashboard.graph || { nodes: [], edges: [], needs_focus: false };
             const latest = this.state.dashboard.latest;
@@ -100,28 +103,28 @@ export class AccessVisualizerAction extends Component {
     setTab(event) {
         const tab = event.currentTarget.dataset.tab;
         this.state.activeTab = tab;
-        if (tab === "matrix" && this.state.dashboard?.latest) {
-            const snapshotId = this.state.dashboard.latest.id;
-            this.api.permissionMatrix(snapshotId)
-                .then((matrix) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.matrix = matrix; })
-                .catch((error) => { this.state.error = error.message; });
-        }
-        if (tab === "rules" && this.state.dashboard?.latest) {
-            const snapshotId = this.state.dashboard.latest.id;
-            this.api.recordRules(snapshotId)
-                .then((rules) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.rules = rules; })
-                .catch((error) => { this.state.error = error.message; });
-        }
-        if (tab === "users" && this.state.dashboard?.latest) {
-            const snapshotId = this.state.dashboard.latest.id;
-            this.api.userInspector(snapshotId)
-                .then((users) => { if (this.state.dashboard?.latest?.id === snapshotId) this.state.users = users; })
-                .catch((error) => { this.state.error = error.message; });
+        if (["matrix", "rules", "users"].includes(tab) && this.state.dashboard?.latest) {
+            this.loadEvidenceTab(tab, this.state.dashboard.latest.id);
         }
         if (tab === "findings" && this.state.dashboard?.latest) {
             this.api.findings(this.state.dashboard.latest.id, { limit: 500 })
                 .then((findings) => { this.state.findings = findings; })
                 .catch((error) => { this.state.error = error.message; });
+        }
+    }
+
+    async loadEvidenceTab(tab, snapshotId) {
+        try {
+            const filters = this.state.filters.search ? { search: this.state.filters.search } : {};
+            const result = tab === "matrix"
+                ? await this.api.permissionMatrix(snapshotId, filters)
+                : tab === "rules" ? await this.api.recordRules(snapshotId, filters) : await this.api.userInspector(snapshotId, filters);
+            if (this.state.dashboard?.latest?.id !== snapshotId) return;
+            if (tab === "matrix") this.state.matrix = result;
+            if (tab === "rules") this.state.rules = result;
+            if (tab === "users") this.state.users = result;
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to load evidence.");
         }
     }
 
