@@ -21,6 +21,13 @@ bước, thay vì hiển thị toàn bộ graph dày đặc ngay khi mở màn h
 
 ## Tính năng chính
 
+### Quản lý bảo mật
+
+Settings Admin có thể mở các list/form dialog native của Odoo ngay trong
+console để tạo, sửa và xóa user, group, ACL hoặc record rule. Odoo giữ nguyên
+kiểm tra quyền, ràng buộc dữ liệu và xác nhận xóa. Thay đổi nguồn sẽ được phản
+ánh trong snapshot sau lần rescan tiếp theo.
+
 ### Màn hình Overview
 
 Overview là điểm bắt đầu dành cho admin:

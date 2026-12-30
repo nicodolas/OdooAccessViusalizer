@@ -1030,3 +1030,48 @@ msgstr "đã chọn"
 #: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
 msgid "shown ·"
 msgstr "hiển thị ·"
+
+#. module: OdooAccessViusalizer
+#. odoo-javascript
+#: code:addons/OdooAccessViusalizer/static/src/js/access_visualizer_action.js:0
+msgid "Manage users"
+msgstr "Quản lý người dùng"
+
+#. module: OdooAccessViusalizer
+#. odoo-javascript
+#: code:addons/OdooAccessViusalizer/static/src/js/access_visualizer_action.js:0
+msgid "Manage groups"
+msgstr "Quản lý nhóm"
+
+#. module: OdooAccessViusalizer
+#. odoo-javascript
+#: code:addons/OdooAccessViusalizer/static/src/js/access_visualizer_action.js:0
+msgid "Manage access controls"
+msgstr "Quản lý quyền truy cập"
+
+#. module: OdooAccessViusalizer
+#. odoo-javascript
+#: code:addons/OdooAccessViusalizer/static/src/js/access_visualizer_action.js:0
+msgid "Manage record rules"
+msgstr "Quản lý record rule"
+
+#. module: OdooAccessViusalizer
+#: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
+msgid "Manage ACLs"
+msgstr "Quản lý ACL"
+
+#. module: OdooAccessViusalizer
+#: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
+msgid "MANAGE SECURITY"
+msgstr "QUẢN LÝ BẢO MẬT"
+
+#. module: OdooAccessViusalizer
+#: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
+msgid "Open native Odoo managers now; a snapshot is only required for audit views."
+msgstr "Mở trình quản lý Odoo ngay; snapshot chỉ cần cho các màn hình audit."
+
+#. module: OdooAccessViusalizer
+#. odoo-javascript
+#: code:addons/OdooAccessViusalizer/static/src/js/access_visualizer_action.js:0
+msgid "Audit + native management"
+msgstr "Audit + quản lý native"
