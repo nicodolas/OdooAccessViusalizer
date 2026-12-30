@@ -2,8 +2,9 @@
 
 Odoo Access Visualizer là module Odoo 19 giúp quản trị viên hiểu hệ thống
 phân quyền phức tạp bằng snapshot, bản đồ quan hệ và các cảnh báo có bằng
-chứng. Module chỉ đọc dữ liệu phân quyền; không tự ý sửa user, group, ACL,
-record rule hoặc menu.
+chứng. Settings Admin có thể quản lý user, group, ACL và record rule qua
+list/form dialog native của Odoo; snapshot vẫn là bằng chứng audit tại thời
+điểm quét.
 
 ## Module giải quyết vấn đề gì?
 
@@ -132,7 +133,9 @@ giữ từ 5 đến 10 snapshot thành công; mặc định là 5.
 
 - Chỉ thành viên `base.group_system` được truy cập module.
 - Scanner dùng quyền đọc có kiểm soát để xem metadata phân quyền.
-- Không có thao tác sửa trực tiếp security source records trong MVP.
+- Tạo/sửa/xóa nguồn security mở list/form native Odoo trong dialog; ORM dùng
+  quyền của Settings Admin đang đăng nhập và validation chuẩn.
+- Thay đổi nguồn chỉ xuất hiện trong audit snapshot mới sau khi chạy rescan.
 - Không đưa database dump, credential, local config hoặc security map thực tế
   vào repository public.
 
@@ -146,13 +149,9 @@ Graph lớn cần được điều tra theo layer hoặc search. Đây là chủ
 hiển thị ít hơn nhưng hiểu được quan hệ quan trọng tốt hơn việc đổ hàng nghìn
 node lên màn hình.
 
-MVP chưa bao gồm:
+Chưa bao gồm:
 
 - Phân tích Field-level security.
-- Inline editing hoặc remediation.
-- Export CSV/PDF/PNG.
-- So sánh snapshot.
-- Audit log.
 - Incremental realtime scan.
 
 ## Phát triển và kiểm thử

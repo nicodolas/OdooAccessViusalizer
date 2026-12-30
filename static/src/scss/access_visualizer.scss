@@ -93,6 +93,9 @@
     .oav_loading_mark { width: 12px; height: 12px; background: var(--oav-accent); border: 2px solid var(--oav-ink); border-radius: 50%; animation: oav_pulse 1s infinite alternate; }
     @keyframes oav_pulse { to { transform: scale(1.65); opacity: .45; } }
     .oav_empty { display: flex; align-items: center; gap: 24px; max-width: 720px; margin: 70px auto; padding: 32px; background: var(--oav-card); border: 1px solid var(--oav-line); box-shadow: 10px 10px 0 var(--oav-ink); }
+    .oav_empty_management { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--oav-line); }
+    .oav_empty_management .oav_kicker, .oav_empty_management p { flex: 0 0 100%; }
+    .oav_empty_management p { color: var(--oav-muted); font-size: .84rem; }
     .oav_empty_mark { display: grid; place-items: center; flex: 0 0 72px; height: 72px; background: var(--oav-ink); color: var(--oav-accent); font-size: 3rem; }
     .oav_empty h2 { margin: 8px 0; font-size: 1.6rem; }
     .oav_empty p { margin-bottom: 18px; color: var(--oav-ink-soft); }

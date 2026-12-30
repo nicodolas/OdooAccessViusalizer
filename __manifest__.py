@@ -2,12 +2,12 @@
     "name": "Odoo Access Visualizer",
     "version": "19.0.1.2.0",
     "category": "Administration/Security",
-    "summary": "Read-only visualization and analysis of Odoo security configuration",
+    "summary": "Audit and manage Odoo security configuration",
     "description": """
 Odoo Access Visualizer gives administrators an evidence-backed view of users,
 groups, implied groups, access controls, record rules, privileges and menus.
-It is read-only and uses background snapshots so large databases are not scanned
-inside a web request.
+Administrators can manage source records through native Odoo forms, while
+background snapshots keep large scans out of web requests.
     """,
     "author": "NicoOdooV19EE",
     "license": "Other OSI approved licence",
