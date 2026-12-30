@@ -4,6 +4,10 @@ from .common import AccessVisualizerCase
 
 
 class AccessSnapshotLifecycleTest(AccessVisualizerCase):
+    def test_scan_transaction_uses_repeatable_read_snapshot(self):
+        self.env.cr.execute("SHOW transaction_isolation")
+        self.assertEqual(self.env.cr.fetchone()[0], "repeatable read")
+
     def test_enqueue_returns_queued_snapshot(self):
         result = self.Snapshot.enqueue_scan()
         self.assertIn(result["state"], ("queued", "running"))

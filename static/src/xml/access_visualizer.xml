@@ -34,6 +34,14 @@
                     <h2>Start with a read-only scan</h2>
                     <p>We will map the security structure without changing a single access rule.</p>
                     <button class="btn oav_btn oav_btn_accent" t-on-click="enqueueScan">Run first scan</button>
+                    <div class="oav_empty_management">
+                        <div class="oav_kicker">MANAGE SECURITY</div>
+                        <p>Open native Odoo managers now; a snapshot is only required for audit views.</p>
+                        <button class="btn oav_btn oav_btn_ghost" data-manager="users" t-on-click="openSecurityManager">Manage users</button>
+                        <button class="btn oav_btn oav_btn_ghost" data-manager="groups" t-on-click="openSecurityManager">Manage groups</button>
+                        <button class="btn oav_btn oav_btn_ghost" data-manager="acl" t-on-click="openSecurityManager">Manage ACLs</button>
+                        <button class="btn oav_btn oav_btn_ghost" data-manager="rules" t-on-click="openSecurityManager">Manage record rules</button>
+                    </div>
                 </div>
             </div>
 
@@ -53,7 +61,12 @@
                     <button class="oav_nav_item" t-att-class="state.activeTab === 'audit' ? 'is_active' : ''" t-on-click="openAuditHistory" aria-label="Audit history"><i class="fa fa-history"/><span>Audit history</span></button>
                     <button class="oav_nav_item" t-on-click="exportFindingsCsv" aria-label="Export findings CSV"><i class="fa fa-file-text-o"/><span>Export findings CSV</span></button>
                     <button class="oav_nav_item" t-on-click="exportFindingsXlsx" aria-label="Export findings XLSX"><i class="fa fa-file-excel-o"/><span>Export findings XLSX</span></button>
-                    <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
+                    <div class="oav_sidebar_label">SECURITY MANAGEMENT</div>
+                    <button class="oav_nav_item" data-manager="users" aria-label="Manage users" t-on-click="openSecurityManager"><i class="fa fa-user"/><span>Manage users</span></button>
+                    <button class="oav_nav_item" data-manager="groups" aria-label="Manage groups" t-on-click="openSecurityManager"><i class="fa fa-users"/><span>Manage groups</span></button>
+                    <button class="oav_nav_item" data-manager="acl" aria-label="Manage ACLs" t-on-click="openSecurityManager"><i class="fa fa-key"/><span>Manage ACLs</span></button>
+                    <button class="oav_nav_item" data-manager="rules" aria-label="Manage record rules" t-on-click="openSecurityManager"><i class="fa fa-filter"/><span>Manage record rules</span></button>
+                    <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Audit + native management</small></span></div>
                 </aside>
                 <main class="oav_main">
                 <section class="oav_status_line">
@@ -206,7 +219,7 @@
                             <div t-if="state.selectedNode" class="oav_detail">
                                 <h3><t t-esc="state.selectedNode.node.label"/></h3>
                                 <div class="oav_detail_type"><t t-esc="state.selectedNode.node.type"/></div>
-                                <button class="btn oav_btn oav_btn_ghost oav_source_open" t-on-click="openSourceRecord"><i class="fa fa-external-link me-1"/>Open in Odoo</button>
+                                <button class="btn oav_btn oav_btn_ghost oav_source_open" t-on-click="openSourceRecord"><i class="fa fa-pencil me-1"/>Manage in Odoo</button>
                                 <dl>
                                     <dt>Source</dt><dd><t t-esc="state.selectedNode.node.source_model"/> #<t t-esc="state.selectedNode.node.source_id"/></dd>
                                     <dt>Module</dt><dd><t t-esc="state.selectedNode.node.module"/></dd>
