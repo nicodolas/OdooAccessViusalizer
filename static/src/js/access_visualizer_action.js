@@ -132,7 +132,7 @@ export class AccessVisualizerAction extends Component {
     }
 
     async openSnapshotHistory() {
-        await this.action.doAction("odoo_access_visualizer.action_oav_snapshot");
+        await this.action.doAction("OdooAccessViusalizer.action_oav_snapshot");
     }
 
     async compareLatestSnapshot() {
