@@ -162,8 +162,31 @@ export class AccessVisualizerAction extends Component {
             res_model: node.source_model,
             res_id: node.source_id,
             views: [[false, "form"]],
-            target: "current",
+            target: "new",
         });
+    }
+
+    async openSecurityManager(event) {
+        const managers = {
+            users: { model: "res.users", label: _t("Manage users") },
+            groups: { model: "res.groups", label: _t("Manage groups") },
+            acl: { model: "ir.model.access", label: _t("Manage access controls") },
+            rules: { model: "ir.rule", label: _t("Manage record rules") },
+        };
+        const manager = managers[event.currentTarget.dataset.manager];
+        if (!manager) return;
+        try {
+            await this.action.doAction({
+                type: "ir.actions.act_window",
+                name: manager.label,
+                res_model: manager.model,
+                view_mode: "list,form",
+                views: [[false, "list"], [false, "form"]],
+                target: "new",
+            });
+        } catch (error) {
+            this.state.error = error.message || _t("Unable to open Odoo security manager.");
+        }
     }
 
     async exportFindingsCsv() {

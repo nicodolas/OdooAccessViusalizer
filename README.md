@@ -2,9 +2,9 @@
 
 ## English
 
-Odoo Access Visualizer is a read-only Odoo 19 administration tool for
-understanding users, security groups, implied groups, access control lists,
-record rules, privileges, models and menus.
+Odoo Access Visualizer is an Odoo 19 security administration console for
+understanding and managing users, security groups, access control lists,
+record rules, models and menus.
 
 It creates background snapshots so a large security configuration is not
 scanned inside a browser request. Findings are evidence-backed and separated
@@ -17,15 +17,15 @@ SVG fallback when the graph asset is unavailable.
 
 - Odoo 19.0 only.
 - Access limited to Settings administrators (`base.group_system`).
-- Security configuration remains read-only; finding workflow metadata can be
-  updated by Settings administrators.
+- Settings administrators can manage users, groups, ACLs and record rules from
+  native Odoo list/form dialogs opened inside the console.
 - Background scan and manual rescan.
 - Latest successful snapshot remains visible while a new scan runs.
 - Five to ten successful snapshots are retained; the default is five.
 - Permission Matrix, User Inspector, Record Rule Explorer, snapshot compare,
-  audit history, finding workflow and CSV findings export are included.
-- XLSX export, field-level security analysis, direct ACL/group/rule editing and
-  real-time incremental scanning are not included.
+  audit history, finding workflow, CSV and XLSX findings export are included.
+- Field-level security analysis and real-time incremental scanning are not
+  included.
 
 ### Installation
 
@@ -81,8 +81,9 @@ failed states. A failed scan never replaces the latest successful snapshot.
 - **Record rule interaction:** duplicate rules and potential global/group rule
   interactions. Dynamic domains are warnings, not proofs of contradiction.
 
-Every finding includes affected nodes and evidence. Use the standard Odoo
-security screens to remediate a finding.
+Every finding includes affected nodes and evidence. Update triage state in the
+console, then use the native Odoo form dialog to edit the source security
+record. Run a fresh scan to refresh snapshot evidence after a change.
 
 ### Analysis guarantees
 
@@ -94,8 +95,9 @@ security screens to remediate a finding.
   vulnerability.
 - Effective runtime access must still be confirmed with Odoo's native access
   checks in the relevant user/company/request context.
-- The auditor opens source records in Odoo's standard forms for configuration
-  changes; it does not bypass Odoo security or write ACLs/rules with `sudo()`.
+- Management dialogs use Odoo's standard list/form views. Writes run as the
+  signed-in Settings administrator through native ORM access checks and model
+  validation; the auditor does not write source records with `sudo()`.
 
 Selecting a node opens an evidence path listing related ACLs, rules, groups,
 models and menus. CRUD capabilities are shown when they are available on the
@@ -146,15 +148,14 @@ SVG fallback không phụ thuộc thư viện khi asset graph không tải đư�
 
 - Chỉ hỗ trợ Odoo 19.0.
 - Chỉ Settings Administrator (`base.group_system`) được truy cập.
-- Cấu hình security vẫn chỉ-đọc; administrator có thể cập nhật workflow
-  metadata của finding.
+- Settings Admin có thể quản lý user, group, ACL và record rule ngay trong
+  console qua list/form dialog chuẩn của Odoo.
 - Scan nền và rescan thủ công.
 - Snapshot thành công gần nhất vẫn được hiển thị khi scan mới đang chạy.
 - Lưu từ năm đến mười snapshot thành công; mặc định là năm.
 - Đã có Permission Matrix, User Inspector, Record Rule Explorer, so sánh
-  snapshot, Audit History, workflow finding và export findings CSV.
-- Chưa bao gồm XLSX export, sửa trực tiếp ACL/group/rule và scan realtime
-  incremental.
+  snapshot, Audit History, finding workflow và export CSV/XLSX.
+- Chưa có phân tích Field-level và scan realtime incremental.
 
 ### Cài đặt
 
@@ -174,8 +175,8 @@ Module chỉ phụ thuộc `base` và `web`.
   điều tra và không phải bằng chứng chắc chắn của vulnerability.
 - Effective runtime access phải được xác nhận bằng native access checks của Odoo
   trong đúng user/company/request context.
-- Khi cần chỉnh sửa, auditor mở form chuẩn Odoo và không bypass security bằng
-  `sudo()`.
+- Quản lý mở list/form native Odoo; thao tác ghi chạy bằng quyền user đã đăng
+  nhập, qua kiểm tra access và validation của ORM, không dùng `sudo()` để ghi.
 
 ### Vòng đời scan
 
