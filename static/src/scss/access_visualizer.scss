@@ -96,6 +96,7 @@
     .oav_empty_management { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--oav-line); }
     .oav_empty_management .oav_kicker, .oav_empty_management p { flex: 0 0 100%; }
     .oav_empty .oav_empty_management p { color: var(--oav-muted); font-size: .84rem; }
+    .oav_user_permissions { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
     .oav_empty_mark { display: grid; place-items: center; flex: 0 0 72px; height: 72px; background: var(--oav-ink); color: var(--oav-accent); font-size: 3rem; }
     .oav_empty h2 { margin: 8px 0; font-size: 1.6rem; }
     .oav_empty p { margin-bottom: 18px; color: var(--oav-ink-soft); }

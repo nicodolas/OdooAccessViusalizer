@@ -271,7 +271,12 @@ class AccessGraphQuery:
         return {"rows": rows[:1000], "total": total, "limited": total > 1000}
 
     def get_user_inspector(self, snapshot, filters=None):
-        """Return user group membership and security-object counts."""
+        """Return snapshot-based group, ACL and rule evidence per user.
+
+        ACL permissions are additive across effective groups. Record rules are
+        listed as relevant evidence, but are never evaluated as final runtime
+        access because their result depends on request and company context.
+        """
         filters = filters or {}
         Node = self.env["oav.access.snapshot.node"].sudo()
         Edge = self.env["oav.access.snapshot.edge"].sudo()
@@ -281,6 +286,26 @@ class AccessGraphQuery:
         for edge in edges:
             by_source.setdefault(edge.source_key, []).append(edge)
         groups = {node.node_key: node for node in Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
+        models = {node.source_id: node for node in Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
+        acl_nodes = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "acl")])
+        rule_nodes = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "rule")])
+        rules_by_key = {node.node_key: node for node in rule_nodes}
+        acl_by_group = defaultdict(list)
+        acl_global = []
+        for node in acl_nodes:
+            metadata = node.metadata_json or {}
+            (acl_by_group[metadata.get("group_id")] if metadata.get("group_id") else acl_global).append(node)
+        rules_by_group = defaultdict(list)
+        global_rules = []
+        for node in rule_nodes:
+            metadata = node.metadata_json or {}
+            if metadata.get("global"):
+                global_rules.append(node)
+        for edge in edges:
+            if edge.edge_type == "applies":
+                rule = rules_by_key.get(edge.target_key)
+                if rule:
+                    rules_by_group[edge.source_key].append(rule)
         implied = {}
         for edge in edges:
             if edge.edge_type == "implied":
@@ -299,7 +324,18 @@ class AccessGraphQuery:
                         all_groups.add(implied_key)
                         pending.append(implied_key)
             group_nodes = [groups[key] for key in all_groups if key in groups]
-            rows.append({"id": user.id, "user": user.label, "login": user.technical_name or "", "active": bool((user.metadata_json or {}).get("active", True)), "groups": [{"id": group.id, "name": group.label} for group in group_nodes], "group_count": len(group_nodes), "note": "Membership evidence from snapshot; ACL and record rules still depend on model and runtime context."})
+            relevant_acls = acl_global + [acl for group in group_nodes for acl in acl_by_group.get(group.source_id, [])]
+            permissions = {}
+            for acl in relevant_acls:
+                metadata = acl.metadata_json or {}
+                model = models.get(metadata.get("model_id"))
+                if not model or not metadata.get("active", True):
+                    continue
+                row = permissions.setdefault(model.source_id, {"model": model.technical_name or model.label, "model_label": model.label, "read": False, "write": False, "create": False, "unlink": False})
+                for mode in ("read", "write", "create", "unlink"):
+                    row[mode] = row[mode] or bool(metadata.get(f"perm_{mode}"))
+            relevant_rules = global_rules + [rule for group in group_nodes for rule in rules_by_group.get(group.node_key, [])]
+            rows.append({"id": user.id, "user": user.label, "login": user.technical_name or "", "active": bool((user.metadata_json or {}).get("active", True)), "groups": [{"id": group.id, "name": group.label} for group in group_nodes], "group_count": len(group_nodes), "permissions": sorted(permissions.values(), key=lambda item: item["model"])[:100], "permission_count": len(permissions), "rule_count": len(relevant_rules), "note": "ACL union from snapshot; record rules and runtime context may further restrict access."})
         return {"rows": rows, "total": len(rows), "limited": len(users) >= 500}
 
     def compare_snapshots(self, left, right):
