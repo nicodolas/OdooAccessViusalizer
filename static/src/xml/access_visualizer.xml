@@ -54,10 +54,10 @@
                     <button class="oav_nav_item" t-on-click="exportFindingsCsv" aria-label="Export findings CSV"><i class="fa fa-file-text-o"/><span>Export findings CSV</span></button>
                     <button class="oav_nav_item" t-on-click="exportFindingsXlsx" aria-label="Export findings XLSX"><i class="fa fa-file-excel-o"/><span>Export findings XLSX</span></button>
                     <div class="oav_sidebar_label">SECURITY MANAGEMENT</div>
-                    <button class="oav_nav_item" data-manager="users" t-on-click="openSecurityManager"><i class="fa fa-user"/><span>Manage users</span></button>
-                    <button class="oav_nav_item" data-manager="groups" t-on-click="openSecurityManager"><i class="fa fa-users"/><span>Manage groups</span></button>
-                    <button class="oav_nav_item" data-manager="acl" t-on-click="openSecurityManager"><i class="fa fa-key"/><span>Manage ACLs</span></button>
-                    <button class="oav_nav_item" data-manager="rules" t-on-click="openSecurityManager"><i class="fa fa-filter"/><span>Manage record rules</span></button>
+                    <button class="oav_nav_item" data-manager="users" aria-label="Manage users" t-on-click="openSecurityManager"><i class="fa fa-user"/><span>Manage users</span></button>
+                    <button class="oav_nav_item" data-manager="groups" aria-label="Manage groups" t-on-click="openSecurityManager"><i class="fa fa-users"/><span>Manage groups</span></button>
+                    <button class="oav_nav_item" data-manager="acl" aria-label="Manage ACLs" t-on-click="openSecurityManager"><i class="fa fa-key"/><span>Manage ACLs</span></button>
+                    <button class="oav_nav_item" data-manager="rules" aria-label="Manage record rules" t-on-click="openSecurityManager"><i class="fa fa-filter"/><span>Manage record rules</span></button>
                     <div class="oav_sidebar_footer"><span class="oav_admin_dot"/><span><strong>Settings admin</strong><small>Read-only audit mode</small></span></div>
                 </aside>
                 <main class="oav_main">
