@@ -2,8 +2,9 @@
 
 ## Scope
 
-Odoo Access Visualizer targets Odoo 19.0 and is intentionally read-only. Changes
-must preserve the security boundary, snapshot lifecycle and evidence model.
+Odoo Access Visualizer audits security snapshots and lets Settings administrators
+manage source security records through native Odoo forms. Changes must preserve
+the Odoo authorization boundary, snapshot lifecycle and evidence model.
 
 ## Local development
 

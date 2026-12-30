@@ -107,6 +107,8 @@ class AccessSnapshot(models.Model):
         started = time.monotonic()
         try:
             # Make the running state visible before the potentially long scan.
+            # Odoo's repeatable-read transaction starts its source snapshot on
+            # the scanner's first query after this commit.
             self.env.cr.commit()
             result = AccessSnapshotScanner(self.env, snapshot).run()
             snapshot = self.browse(snapshot_id)
