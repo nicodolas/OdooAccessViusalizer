@@ -1,6 +1,6 @@
 {
     "name": "Odoo Access Visualizer",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Administration/Security",
     "summary": "Read-only visualization and analysis of Odoo security configuration",
     "description": """
@@ -21,12 +21,12 @@ inside a web request.
     "demo": ["demo/demo.xml"],
     "assets": {
         "web.assets_backend": [
-            "odoo_access_visualizer/static/lib/cytoscape.min.js",
-            "odoo_access_visualizer/static/src/js/access_visualizer_api.js",
-            "odoo_access_visualizer/static/src/js/graph_renderer.js",
-            "odoo_access_visualizer/static/src/js/access_visualizer_action.js",
-            "odoo_access_visualizer/static/src/xml/access_visualizer.xml",
-            "odoo_access_visualizer/static/src/scss/access_visualizer.scss",
+            "OdooAccessViusalizer/static/lib/cytoscape.min.js",
+            "OdooAccessViusalizer/static/src/js/access_visualizer_api.js",
+            "OdooAccessViusalizer/static/src/js/graph_renderer.js",
+            "OdooAccessViusalizer/static/src/js/access_visualizer_action.js",
+            "OdooAccessViusalizer/static/src/xml/access_visualizer.xml",
+            "OdooAccessViusalizer/static/src/scss/access_visualizer.scss",
         ],
     },
     "installable": True,
