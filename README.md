@@ -36,16 +36,17 @@ SVG fallback when the graph asset is unavailable.
 
 The addon technical directory is `OdooAccessViusalizer` (the repository name).
 If the browser reports `Could not get content for
-OdooAccessViusalizer/static/...`, upgrade the module (`-u OdooAccessViusalizer`
-or Apps → Upgrade) to rebuild its asset bundle, then reload once with
-`?debug=assets` for diagnosis.
+OdooAccessViusalizer/static/...`, verify that this technical module is installed
+and its source directory is on `addons_path`. Then upgrade `OdooAccessViusalizer`
+(CLI `-u OdooAccessViusalizer` or Apps → Upgrade) to rebuild assets and reload
+once with `?debug=assets` for diagnosis.
 
 The technical module name is `OdooAccessViusalizer`. Existing databases that
 installed the former `odoo_access_visualizer` technical name need an explicit
 database/module identity migration before switching names; do not install both
 names into the same database. Do not run `-i` or `-u OdooAccessViusalizer` on a
 database still registered under the former name; migrate its module identity
-first, with a verified backup and a migration procedure for that deployment.
+first, with a verified backup. Follow the [identity migration procedure](docs/module-identity-migration.md).
 
 ### Docker development
 
@@ -157,7 +158,7 @@ SVG fallback không phụ thuộc thư viện khi asset graph không tải đư�
 
 ### Cài đặt
 
-1. Thêm thư mục repository `OdooAccessViusalizer` vào `addons_path`.
+1. Thêm thư mục cha chứa repository `OdooAccessViusalizer` vào `addons_path`.
 2. Restart Odoo và cập nhật danh sách Apps.
 3. Cài module **Odoo Access Visualizer**.
 4. Mở **Settings → Access Visualizer → Security Map**.

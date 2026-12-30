@@ -83,7 +83,7 @@ Module chỉ phụ thuộc `base` và `web`.
 python odoo-bin -c odoo.conf -d ten_database -i OdooAccessViusalizer
 ```
 
-Chỉ chạy lệnh upgrade dưới đây cho database đã cài với technical name mới
+Chỉ chạy lệnh upgrade dưới đây cho database đã cài technical name
 `OdooAccessViusalizer`:
 
 ```bash
@@ -92,7 +92,9 @@ python odoo-bin -c odoo.conf -d ten_database -u OdooAccessViusalizer
 
 Database cũ đã cài bằng technical name `odoo_access_visualizer` cần migration
 module identity riêng. Không cài hoặc upgrade theo tên mới trên database đó
-trước khi migration identity, vì Odoo có thể coi đây là module thứ hai.
+trước khi migration identity, vì Odoo có thể coi đây là module thứ hai. Hãy
+backup database và filestore rồi làm theo
+[quy trình migration identity](docs/module-identity-migration.md).
 
 ## Bật giao diện tiếng Việt
 
