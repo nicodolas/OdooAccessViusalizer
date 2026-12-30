@@ -46,10 +46,10 @@ jobs:
         run: >-
           docker compose run --rm odoo odoo
           -d oav_ci_test
-          -i odoo_access_visualizer
+          -i OdooAccessViusalizer
           --without-demo=all
           --test-enable
-          --test-tags /odoo_access_visualizer
+          --test-tags /OdooAccessViusalizer
           --stop-after-init
           --db_host=db
           --db_user=odoo

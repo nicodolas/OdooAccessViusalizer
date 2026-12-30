@@ -20,7 +20,7 @@ services:
       PASSWORD: ${POSTGRES_PASSWORD:-odoo}
     volumes:
       - oav-data:/var/lib/odoo
-      - .:/mnt/extra-addons/odoo_access_visualizer
+      - .:/mnt/extra-addons/OdooAccessViusalizer
     command: ["odoo", "--dev=all", "--addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons"]
 
 volumes:
