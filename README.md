@@ -34,6 +34,14 @@ SVG fallback when the graph asset is unavailable.
 3. Install **Odoo Access Visualizer**.
 4. Open **Settings → Access Visualizer → Security Map**.
 
+If the browser reports `Could not get content for
+odoo_access_visualizer/static/...`, the addon was usually deployed under the
+wrong directory name or its asset attachments are stale. The folder on the
+Odoo `addons_path` must be named `odoo_access_visualizer`; after deploying new
+files, upgrade the module (`-u odoo_access_visualizer`) or use Apps → Upgrade,
+then reload assets with `?debug=assets` once. Do not rename the technical
+module independently of its addon directory.
+
 ### Docker development
 
 The repository includes a PostgreSQL/Odoo development stack:
