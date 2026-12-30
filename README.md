@@ -29,7 +29,7 @@ SVG fallback when the graph asset is unavailable.
 
 ### Installation
 
-1. Add the repository directory `OdooAccessViusalizer` to `addons_path`.
+1. Add the parent directory containing `OdooAccessViusalizer` to `addons_path`.
 2. Restart Odoo and update the Apps list.
 3. Install **Odoo Access Visualizer**.
 4. Open **Settings → Access Visualizer → Security Map**.
@@ -43,7 +43,9 @@ or Apps → Upgrade) to rebuild its asset bundle, then reload once with
 The technical module name is `OdooAccessViusalizer`. Existing databases that
 installed the former `odoo_access_visualizer` technical name need an explicit
 database/module identity migration before switching names; do not install both
-names into the same production database.
+names into the same database. Do not run `-i` or `-u OdooAccessViusalizer` on a
+database still registered under the former name; migrate its module identity
+first, with a verified backup and a migration procedure for that deployment.
 
 ### Docker development
 
