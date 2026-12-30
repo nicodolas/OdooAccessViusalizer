@@ -8,7 +8,7 @@ must preserve the security boundary, snapshot lifecycle and evidence model.
 ## Local development
 
 1. Put the module directory in an Odoo 19 `addons_path`.
-2. Install/update `odoo_access_visualizer` in a disposable database.
+2. Install/update `OdooAccessViusalizer` in a disposable database.
 3. Run the module tests with `--test-enable`.
 4. Run Python, JavaScript and XML syntax checks before opening a pull request.
 

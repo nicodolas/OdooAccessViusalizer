@@ -69,7 +69,7 @@ không bị gọi là conflict chắc chắn nếu analyzer không thể chứng
 
 ### Cài qua giao diện Odoo
 
-1. Đặt thư mục `odoo_access_visualizer` vào một thư mục thuộc `addons_path`.
+1. Đặt thư mục repository `OdooAccessViusalizer` vào `addons_path`.
 2. Khởi động lại Odoo.
 3. Bật developer mode nếu cần và cập nhật danh sách Apps.
 4. Cài **Odoo Access Visualizer**.
@@ -80,13 +80,13 @@ Module chỉ phụ thuộc `base` và `web`.
 ### Cài qua command line
 
 ```bash
-python odoo-bin -c odoo.conf -d ten_database -i odoo_access_visualizer
+python odoo-bin -c odoo.conf -d ten_database -i OdooAccessViusalizer
 ```
 
 Khi module đã cài:
 
 ```bash
-python odoo-bin -c odoo.conf -d ten_database -u odoo_access_visualizer
+python odoo-bin -c odoo.conf -d ten_database -u OdooAccessViusalizer
 ```
 
 ## Bật giao diện tiếng Việt
@@ -154,7 +154,7 @@ Chạy test module trên Odoo 19:
 
 ```bash
 python odoo-bin -c odoo.conf -d ten_database \
-  -u odoo_access_visualizer --test-enable --stop-after-init
+  -u OdooAccessViusalizer --test-enable --stop-after-init
 ```
 
 Kiểm tra bổ sung:

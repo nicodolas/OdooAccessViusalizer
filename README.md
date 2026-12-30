@@ -29,7 +29,7 @@ SVG fallback when the graph asset is unavailable.
 
 ### Installation
 
-1. Add the directory containing `odoo_access_visualizer` to `addons_path`.
+1. Add the repository directory `OdooAccessViusalizer` to `addons_path`.
 2. Restart Odoo and update the Apps list.
 3. Install **Odoo Access Visualizer**.
 4. Open **Settings → Access Visualizer → Security Map**.
@@ -39,6 +39,11 @@ If the browser reports `Could not get content for
 OdooAccessViusalizer/static/...`, upgrade the module (`-u OdooAccessViusalizer`
 or Apps → Upgrade) to rebuild its asset bundle, then reload once with
 `?debug=assets` for diagnosis.
+
+The technical module name is `OdooAccessViusalizer`. Existing databases that
+installed the former `odoo_access_visualizer` technical name need an explicit
+database/module identity migration before switching names; do not install both
+names into the same production database.
 
 ### Docker development
 
@@ -150,7 +155,7 @@ SVG fallback không phụ thuộc thư viện khi asset graph không tải đư�
 
 ### Cài đặt
 
-1. Thêm thư mục chứa `odoo_access_visualizer` vào `addons_path`.
+1. Thêm thư mục repository `OdooAccessViusalizer` vào `addons_path`.
 2. Restart Odoo và cập nhật danh sách Apps.
 3. Cài module **Odoo Access Visualizer**.
 4. Mở **Settings → Access Visualizer → Security Map**.
