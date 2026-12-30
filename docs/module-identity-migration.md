@@ -74,6 +74,20 @@ UPDATE ir_module_module
    SET name = 'OdooAccessViusalizer'
  WHERE name = 'odoo_access_visualizer';
 
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema = current_schema()
+           AND table_name = 'ir_translation'
+           AND column_name = 'module'
+    ) THEN
+        EXECUTE 'UPDATE ir_translation
+                    SET module = ''OdooAccessViusalizer''
+                  WHERE module = ''odoo_access_visualizer''';
+    END IF;
+END $$;
+
 UPDATE ir_model_data
    SET name = 'module_OdooAccessViusalizer'
  WHERE module = 'base' AND model = 'ir.module.module'
