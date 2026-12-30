@@ -26,6 +26,15 @@ class AccessGraphQuery:
     def __init__(self, env):
         self.env = env
 
+    def _snapshot_nodes_by_source(self, snapshot, node_type):
+        Node = self.env["oav.access.snapshot.node"].sudo()
+        return {
+            node.source_id: node
+            for node in Node.search(
+                [("snapshot_id", "=", snapshot.id), ("node_type", "=", node_type)]
+            )
+        }
+
     @staticmethod
     def _node_payload(node):
         return {
@@ -228,8 +237,8 @@ class AccessGraphQuery:
         Node = self.env["oav.access.snapshot.node"].sudo()
         acl_domain = [("snapshot_id", "=", snapshot.id), ("node_type", "=", "acl")]
         acl_nodes = Node.search(acl_domain, order="label, id")
-        model_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
-        group_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "group")])}
+        model_by_id = self._snapshot_nodes_by_source(snapshot, "model")
+        group_by_id = self._snapshot_nodes_by_source(snapshot, "group")
         rows = []
         for acl in acl_nodes:
             metadata = acl.metadata_json or {}
@@ -248,7 +257,7 @@ class AccessGraphQuery:
         filters = filters or {}
         Node = self.env["oav.access.snapshot.node"].sudo()
         rules = Node.search([("snapshot_id", "=", snapshot.id), ("node_type", "=", "rule")], order="label, id")
-        model_by_id = {node.source_id: node for node in Node.search([( "snapshot_id", "=", snapshot.id), ("node_type", "=", "model")])}
+        model_by_id = self._snapshot_nodes_by_source(snapshot, "model")
         rows = []
         for rule in rules:
             metadata = rule.metadata_json or {}
