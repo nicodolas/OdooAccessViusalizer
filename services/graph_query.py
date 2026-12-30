@@ -1,3 +1,6 @@
+from collections import defaultdict
+
+
 class AccessGraphQuery:
     NODE_LIMIT = 250
     EDGE_LIMIT = 1500
