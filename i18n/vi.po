@@ -1056,16 +1056,19 @@ msgid "Manage record rules"
 msgstr "Quản lý record rule"
 
 #. module: OdooAccessViusalizer
+#. odoo-javascript
 #: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
 msgid "Manage ACLs"
 msgstr "Quản lý ACL"
 
 #. module: OdooAccessViusalizer
+#. odoo-javascript
 #: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
 msgid "MANAGE SECURITY"
 msgstr "QUẢN LÝ BẢO MẬT"
 
 #. module: OdooAccessViusalizer
+#. odoo-javascript
 #: code:addons/OdooAccessViusalizer/static/src/xml/access_visualizer.xml:0
 msgid "Open native Odoo managers now; a snapshot is only required for audit views."
 msgstr "Mở trình quản lý Odoo ngay; snapshot chỉ cần cho các màn hình audit."
