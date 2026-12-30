@@ -1,8 +1,11 @@
 # Security policy
 
-Odoo Access Visualizer reads sensitive security metadata. The MVP exposes the
-module only to Odoo Settings administrators and does not modify source
-security records.
+Odoo Access Visualizer reads sensitive security metadata and exposes the
+module only to Odoo Settings administrators. Administrators can manage source
+users, groups, ACLs and record rules through native Odoo forms. Writes are
+processed by Odoo's standard ORM access checks and model validation; the addon
+does not provide a custom `sudo()` write endpoint. Snapshot analysis remains
+evidence from the last completed scan and must be refreshed after source edits.
 
 ## Reporting a vulnerability
 
